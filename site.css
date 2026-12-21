@@ -22,7 +22,11 @@ h1{font-size:clamp(48px,5.75vw,83px);line-height:1.03;letter-spacing:-.06em;marg
 h1 span{background:linear-gradient(110deg,#e0ceff,#9d6bff 75%);background-clip:text;color:transparent}
 :lang(zh) h1{line-height:1.2;letter-spacing:-.045em}
 p{font-size:18px;line-height:1.65;color:#ada9bc;max-width:490px}
-.actions{margin-top:34px;font-weight:550;font-size:15px}
+.actions{margin-top:34px;font-weight:550;font-size:15px;gap:14px;flex-wrap:wrap}
+.actions a{white-space:nowrap}
+.actions .outline{padding:16px 20px}
+.demo-note{font-size:13px;color:#a59eb5;margin:14px 0 0;max-width:450px}
+@media(max-width:1020px){.actions a:last-child{flex-basis:100%}}
 #start,#tools,footer{border-top:1px solid #282631}
 #start,#tools{padding:64px 0}
 #start{grid-template-columns:36% 58%;gap:6%}
@@ -43,6 +47,6 @@ header{height:74px}.brand{font-size:15px;gap:6px}.brand img{width:24px}nav{gap:1
 .hero,#start,.grid{grid-template-columns:100%;gap:24px}
 .hero{padding:44px 0 0}canvas{width:100%;margin:0 auto;max-width:450px}
 h1{font-size:clamp(41px,11vw,68px)}p{font-size:16px}
-.actions{gap:17px;font-size:14px}.primary{padding:14px 16px}
+.actions{gap:14px;font-size:14px}.primary,.actions .outline{padding:14px 16px}
 #start,#tools{padding:42px 0}.tabs{gap:15px}.box{max-width:100%}footer{font-size:12px}
 }
