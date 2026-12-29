@@ -1,11 +1,19 @@
 const $=s=>document.querySelector(s), all=s=>document.querySelectorAll(s)
 let cn=navigator.language.startsWith('zh')
 const notes=[
- ['After setup, open http://127.0.0.1:18120/','启动后访问 http://127.0.0.1:18120/'],
- ['Run in the same shell after Docker setup.','在执行 Docker 步骤的同一个终端中运行。'],
- ['For clients supporting env substitution. Pass the demo key to the client environment.','适用于支持 env 变量的客户端。请将演示密钥传入客户端环境。']
+ ['Requires Git and Docker Compose v2. Look for “Recall OK” and open http://127.0.0.1:18120/ to register a web account.',
+  '需要 Git 和 Docker Compose v2。看到「Recall OK」即验证成功。需要网页账号时，打开 http://127.0.0.1:18120/ 注册。'],
+ ['Run in the same shell after Docker setup. Look for “Kingfisher” in the results.',
+  '在执行 Docker 步骤的同一终端运行。结果中应包含 Kingfisher。'],
+ ['For clients that expand environment variables. Start the client from the same shell and ask it to recall “Kingfisher”.',
+  '适用于支持环境变量替换的客户端。从同一终端启动客户端，用 recall 查找 Kingfisher。'],
+ ['Sign in with your web account and approve access. If Codex does not sign you in during setup, run codex mcp login memory.',
+  '在浏览器里登录网页账号并确认授权。如果添加时 Codex 未自动登录，请运行 codex mcp login memory。'],
+ ['For OAuth device login, set OCM_URL to an HTTPS address both devices can reach. Run in the project directory with uv and Codex installed. Open the displayed link and approve the code to launch Codex.',
+  '使用 OAuth 设备码时，将 OCM_URL 换成两台设备都能访问的 HTTPS 地址。安装 uv 和 Codex 后，在项目目录执行命令。打开终端显示的网址，输入设备码并授权即可启动 Codex。']
 ]
 function show(i){
+ $('#copy').textContent=cn?'复制':'Copy'
  all('code').forEach((c,j)=>c.hidden=i!==j)
  all('.tabs button:not(#copy)').forEach((b,j)=>{b.classList.toggle('on',i===j);b.setAttribute('aria-pressed',i===j)})
  $('aside').textContent=notes[i][+cn]
