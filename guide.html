@@ -1,0 +1,141 @@
+<!-- HEADER -->
+<main class="docs">
+<nav class="toc">
+  <a href="#start" data-cn="快速部署">Quickstart</a>
+  <a href="#connect" data-cn="选择连接方式">Choose a connection</a>
+  <a href="#oauth" data-cn="浏览器 OAuth 授权">Browser OAuth</a>
+  <a href="#device" data-cn="OAuth 设备码">OAuth device code</a>
+  <a href="#rest" data-cn="REST 与 API Key">REST with an API key</a>
+  <a href="#mcp" data-cn="MCP 与 API Key">MCP with an API key</a>
+  <a href="#browser" data-cn="浏览个人记忆">Browse memories</a>
+  <a href="#ollama" data-cn="本地运行 Ollama">Local Ollama</a>
+  <a href="#deploy" data-cn="HTTPS 与授权管理">HTTPS and access</a>
+</nav>
+<article>
+<h1 data-cn="部署与连接指南">Setup and connections</h1>
+<p lang="en">Run Open Context Memory on your own server, then connect Codex, an MCP client or a script. Already running? <a href="#connect">Choose a connection</a>.</p>
+<p lang="zh">在自己的服务器上启动 Open Context Memory，再接入 Codex、其他 MCP 客户端或脚本。已有服务？直接<a href="#connect">选择连接方式</a>。</p>
+
+<section id="start">
+<h2 data-cn="快速部署">Quickstart</h2>
+<p data-cn="安装 Git 和支持 --wait 的 Docker Compose v2。默认使用 SQLite 和离线检索，无需配置模型。">Install Git and Docker Compose v2 with support for --wait. The default setup uses SQLite and offline search. No model is required.</p>
+<pre><code>git clone https://github.com/open-context-memory/open-context-memory.git
+cd open-context-memory
+./quickstart.sh</code></pre>
+<p lang="en">Look for <code>Recall OK: The launch codename is Kingfisher.</code> The script saved a demo note, retrieved it and stored the demo credentials in <code>.quickstart.env</code>. Keep this file private.</p>
+<p lang="zh">看到 <code>Recall OK: The launch codename is Kingfisher.</code> 表示演示记忆已写入并检索成功。脚本把演示凭据保存在 <code>.quickstart.env</code>，请勿分享此文件。</p>
+<p lang="en">To skip demo data, replace the last command with <code>docker compose up -d --build --wait memory</code>. Stop with <code>docker compose down</code> and restart with <code>docker compose up -d --wait</code>. Keep the data volume.</p>
+<p lang="zh">只用个人账号时，可将最后一条命令换成 <code>docker compose up -d --build --wait memory</code>，跳过演示数据。停服用 <code>docker compose down</code>，再次启动用 <code>docker compose up -d --wait</code>。请保留数据卷。</p>
+</section>
+
+<section id="connect">
+<h2 data-cn="选择连接方式">Choose a connection</h2>
+<p data-cn="REST 和 MCP 是接口，API Key 和 OAuth 决定客户端如何获得访问权限。按场景选一种即可。">REST and MCP are interfaces. API keys and OAuth let clients access them. Pick one path to get started.</p>
+<ul lang="en">
+  <li>Use Codex on your computer with <a href="#oauth">browser OAuth</a>.</li>
+  <li>Run Codex over SSH and approve an <a href="#device">OAuth device code</a> on your phone.</li>
+  <li>Query the demo from a script with <a href="#rest">REST and an API key</a>.</li>
+  <li>Connect Codex or another <a href="#mcp">MCP client with an API key</a>.</li>
+  <li>Let users authorize your app with <a href="#deploy">OAuth for REST or MCP</a>.</li>
+</ul>
+<ul lang="zh">
+  <li>在本机用 Codex 读写个人记忆，选<a href="#oauth">浏览器 OAuth 授权</a>。</li>
+  <li>通过 SSH 使用 Codex，在手机上确认 <a href="#device">OAuth 设备码</a>。</li>
+  <li>用脚本查询演示记忆，选 <a href="#rest">REST 与 API Key</a>。</li>
+  <li>给 Codex 或其他 <a href="#mcp">MCP 客户端配置 API Key</a>。</li>
+  <li>开发需要用户授权的应用，了解 <a href="#deploy">REST 与 MCP 的 OAuth 配置</a>。</li>
+</ul>
+<p lang="en"><strong>Which memories will I see?</strong> Clients share memories when the user and context both match. The demo key opens <code>demo / quickstart</code>. OAuth opens your web account’s <code>default</code> context, so the demo note won’t appear there. To share personal memories with a script, use your <a href="#browser">web account’s API key</a>.</p>
+<p lang="zh"><strong>为什么登录后找不到 Kingfisher？</strong> 只有同一用户、同一 Context 的客户端才共享记忆。演示密钥访问 <code>demo / quickstart</code>，OAuth 访问网页账号的 <code>default</code> 分区。想让脚本和 Codex 共享个人记忆，请用<a href="#browser">网页账号的 API Key</a>。</p>
+</section>
+
+<section id="oauth">
+<h2 data-cn="用浏览器授权 Codex">Connect Codex with browser OAuth</h2>
+<p lang="en">Install the Codex CLI and register at <a href="http://127.0.0.1:18120/">your local service</a> or your own HTTPS address. There is no preset account. Use the same service address below, ending in <code>/mcp</code>.</p>
+<p lang="zh">安装 Codex CLI，在<a href="http://127.0.0.1:18120/">本地服务</a>或自己的 HTTPS 站点注册账号。服务没有默认账号。下方命令使用同一服务地址，末尾加 <code>/mcp</code>。</p>
+<pre><code>codex mcp add memory --url http://127.0.0.1:18120/mcp</code></pre>
+<p lang="en">If setup doesn’t start sign-in, run <code>codex mcp login memory</code>. Check the callback URL, resource and permissions before approving. Codex requests read and write access by default. Run <code>codex mcp list</code> to check the connection.</p>
+<p lang="zh">若添加时未自动登录，运行 <code>codex mcp login memory</code>。默认请求读取和写入权限，先核对回调地址、资源与权限再确认。授权后运行 <code>codex mcp list</code> 查看配置。</p>
+<p lang="en">For read-only access, sign in with <code>codex mcp login memory --scopes memory:read</code>. To sign out locally, run <code>codex mcp logout memory</code>. To stop server access, <a href="#deploy">revoke the grant</a>.</p>
+<p lang="zh">只需读取时用 <code>codex mcp login memory --scopes memory:read</code> 登录。用 <code>codex mcp logout memory</code> 退出本地登录，或在服务端<a href="#deploy">撤销授权</a>。</p>
+</section>
+
+<section id="device">
+<h2 data-cn="用 OAuth 设备码登录终端">Use an OAuth device code over SSH</h2>
+<p lang="en">Install uv and the Codex CLI. In the project directory, replace the example URL with an <a href="#deploy">HTTPS address</a> both devices can reach. Register the MCP server once, then rerun just the last command for each login in the same shell.</p>
+<p lang="zh">安装 uv 和 Codex CLI，在项目目录把示例网址换成两台设备都能访问的 <a href="#deploy">HTTPS 地址</a>。添加 MCP 服务只需一次，之后在同一终端重新登录只需运行最后一条命令。</p>
+<pre><code>OCM_URL=https://memory.example.org
+codex mcp add memory-device --url "$OCM_URL/mcp" \
+  --bearer-token-env-var OCM_MCP_TOKEN
+uv run python device_login.py --url "$OCM_URL" --run codex</code></pre>
+<p lang="en">Open the displayed <code>/device</code> URL on your phone, sign in and enter your terminal’s eight-character code within ten minutes. Check the app, code, resource and permissions. Approval launches Codex automatically. The helper passes a token valid for up to one hour. No separate <code>codex mcp login</code> is needed.</p>
+<p lang="zh">用手机打开终端显示的 <code>/device</code> 网址，登录后在十分钟内输入自己终端的 8 位短码。核对应用、短码、资源与权限。批准后助手会自动启动 Codex，令牌最长有效一小时，无需再运行 <code>codex mcp login</code>。</p>
+</section>
+
+<section id="rest">
+<h2 data-cn="用 API Key 查询 REST">Query REST with an API key</h2>
+<p data-cn="在项目目录加载演示凭据，检索启动脚本写入的记忆。返回结果的 hits 中应包含 Kingfisher。">From the project directory, load the demo credentials and search for the note created during setup. Look for Kingfisher in the returned hits.</p>
+<pre><code>. ./.quickstart.env
+curl -fsS "$SURREAL_MEMORY_URL/api/v1/$SURREAL_MEMORY_CONTEXT_ID/query" \
+  -H "Authorization: Bearer $SURREAL_MEMORY_API_KEY" \
+  --json '{"query":"Kingfisher","mode":"bm25"}'</code></pre>
+</section>
+
+<section id="mcp">
+<h2 data-cn="用 API Key 连接 MCP">Connect MCP with an API key</h2>
+<p data-cn="在项目目录用演示密钥添加服务，无需 OAuth 登录。每次启动 Codex 前都要加载凭据，添加服务只需一次。">In the project directory, add the server with the demo key. This skips OAuth. Add the server once and load the credentials before each Codex session.</p>
+<pre><code>. ./.quickstart.env
+codex mcp add memory-demo --url "$SURREAL_MEMORY_URL/mcp" \
+  --bearer-token-env-var SURREAL_MEMORY_API_KEY
+codex</code></pre>
+<p lang="en">Ask Codex to use <code>memory-demo</code>’s <code>recall</code> tool to find Kingfisher. For other Streamable HTTP clients that expand environment variables, start the client in the same shell with this configuration.</p>
+<p lang="zh">请 Codex 用 <code>memory-demo</code> 的 <code>recall</code> 工具查找 Kingfisher。其他支持环境变量替换的 Streamable HTTP 客户端可用以下配置，从同一终端启动。</p>
+<pre><code>{
+  "mcpServers": {
+    "memory": {
+      "type": "http",
+      "url": "${env:SURREAL_MEMORY_URL}/mcp",
+      "headers": {"Authorization": "Bearer ${env:SURREAL_MEMORY_API_KEY}"}
+    }
+  }
+}</code></pre>
+</section>
+
+<section id="browser">
+<h2 data-cn="浏览个人记忆">Browse personal memories</h2>
+<p lang="en">Sign in to <a href="http://127.0.0.1:18120/">the local service</a> and open My memories (我的记忆). Search by content, entity or source and open a record to inspect the original text. Deletion removes the memory from current search results. Original documents and conversations are retained.</p>
+<p lang="zh">登录<a href="http://127.0.0.1:18120/">本地服务</a>，打开「我的记忆」。按内容、实体或来源搜索，点开记录核对原文。删除后该记忆退出当前检索，会话和文档原件仍保留。</p>
+<p lang="en">To share these memories with a script, copy the API key from Access management (访问管理 → API 密钥). Set <code>SURREAL_MEMORY_URL</code> to the service origin, <code>SURREAL_MEMORY_CONTEXT_ID=default</code> and <code>SURREAL_MEMORY_API_KEY</code> to that key in your script’s environment. Skip the line that loads <code>.quickstart.env</code> and search for your own content.</p>
+<p lang="zh">要与脚本共享这些记忆，在「访问管理 → API 密钥」中复制密钥。在脚本环境中把 <code>SURREAL_MEMORY_URL</code> 设为服务根地址，设置 <code>SURREAL_MEMORY_CONTEXT_ID=default</code>，把密钥传入 <code>SURREAL_MEMORY_API_KEY</code>。跳过加载 <code>.quickstart.env</code> 的命令，改用自己的内容检索。</p>
+</section>
+
+<section id="ollama">
+<h2 data-cn="本地运行 Ollama">Run Ollama locally</h2>
+<p lang="en">For local fact extraction and embeddings, start Ollama on the host and install both models below. With Docker Desktop, add these settings to the project’s <code>.env</code> and remove any previous <code>MEMORY_MODEL_KEY</code>.</p>
+<p lang="zh">要在本地提取事实、生成向量，先在宿主机启动 Ollama 并安装下方两个模型。使用 Docker Desktop 时，将以下配置写入项目的 <code>.env</code>，移除原来的 <code>MEMORY_MODEL_KEY</code>。</p>
+<pre><code>MEMORY_PROVIDER=ollama
+MEMORY_MODEL_URL=http://host.docker.internal:11434/v1
+MEMORY_MODEL=qwen3.5:2b
+MEMORY_EMBED_MODEL=bge-m3</code></pre>
+<p lang="en">Apply changes with <code>docker compose up -d --wait memory</code>. If the service runs directly on the host, export the settings with <code>127.0.0.1</code> in place of <code>host.docker.internal</code> before starting it.</p>
+<p lang="zh">运行 <code>docker compose up -d --wait memory</code> 应用配置。如果服务直接运行在宿主机上，把 <code>host.docker.internal</code> 换成 <code>127.0.0.1</code>，启动前导出这些环境变量。</p>
+</section>
+
+<section id="deploy">
+<h2 data-cn="HTTPS 与授权管理">HTTPS and access management</h2>
+<p lang="en">For remote access, use an HTTPS reverse proxy. In <code>.env</code>, set your public origin without a path and enable secure cookies. Apply the changes with <code>docker compose up -d --wait memory</code>.</p>
+<p lang="zh">远程访问时请使用 HTTPS 反向代理。在 <code>.env</code> 中填写不带路径的实际公网地址并启用安全 Cookie，然后运行 <code>docker compose up -d --wait memory</code>。</p>
+<pre><code>OCM_PUBLIC_URL=https://memory.example.org
+MEMORY_SECURE_COOKIE=1</code></pre>
+<p lang="en">Forward all paths, including <code>/.well-known/</code>, preserve <code>Authorization</code> and allow POST and streaming on <code>/mcp</code>. Public access also opens registration. Rate-limit registration, device code requests and code verification.</p>
+<p lang="zh">代理应转发所有路径，包括 <code>/.well-known/</code>，保留 <code>Authorization</code>，允许 <code>/mcp</code> 的 POST 请求和事件流。公开服务也会开放注册，请对注册、申请设备码和验证短码限流。</p>
+<h3 data-cn="为应用接入 OAuth">Add OAuth to an app</h3>
+<p lang="en">Discover endpoints at <code>/.well-known/oauth-authorization-server</code>. Register a public client at <code>POST /oauth/register</code> and use the authorization code flow with S256 PKCE. Set the same <code>resource</code> for authorization, exchange and refresh. Use the full public URL ending in <code>/api/v1</code> for REST or <code>/mcp</code> for MCP. Tokens are specific to one resource. Device codes only work with MCP.</p>
+<p lang="zh">通过 <code>/.well-known/oauth-authorization-server</code> 发现端点，向 <code>POST /oauth/register</code> 注册公共客户端，使用 S256 PKCE 授权码流程。授权、换码和刷新时保持 <code>resource</code> 一致。REST 使用公网地址加 <code>/api/v1</code>，MCP 使用公网地址加 <code>/mcp</code>。令牌不能跨资源使用，设备码仅支持 MCP。</p>
+<h3 data-cn="调整或撤销权限">Review or revoke access</h3>
+<p lang="en">In Authorized apps (已授权应用), reduce permissions or revoke a grant to invalidate its access and refresh tokens. Expanding permissions requires new consent. Independent API keys remain valid. Rotate a key under API keys (API 密钥) to invalidate the old one.</p>
+<p lang="zh">在「已授权应用」中收窄权限，或撤销授权使对应的访问令牌和刷新令牌失效。增加权限需要重新授权。独立 API Key 不受影响。如需停用旧密钥，请在「API 密钥」中轮换。</p>
+</section>
+</article>
+</main>
+<!-- FOOTER -->
