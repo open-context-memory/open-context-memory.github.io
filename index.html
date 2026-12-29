@@ -5,18 +5,38 @@
 <meta name="description" content="Open Context Memory is a self-hosted memory service for AI agents. Connect via MCP or REST, share context across clients, and control access.">
 <title>Open Context Memory · Self-hosted memory for AI agents</title>
 <link rel="icon" href="logo.svg">
-<link rel="stylesheet" href="site.css?v=2">
-<header><a href="/" class="brand"><img src="logo.svg" width="33" alt="">Open Context Memory</a>
-<nav><a href="#start" data-cn="快速开始">Quickstart</a><a href="guide.html" data-cn="文档">Docs</a><button id="lang">中文</button><a class="outline" href="https://github.com/open-context-memory/open-context-memory">GitHub ↗</a></nav></header>
+<link rel="stylesheet" href="site.css?v=3">
+<header>
+<a href="/" class="brand"><img src="logo.svg" width="33" alt="">Open Context Memory</a>
+<nav>
+<a href="guide.html" data-cn="接入指南">Guide</a>
+<a href="reference.html" data-cn="接口参考">API &amp; MCP</a>
+<a href="architecture.html" data-cn="系统架构">Architecture</a>
+<a href="operations.html" data-cn="运维">Operations</a>
+</nav>
+<div class="utilities">
+<button class="find" aria-label="Search / 搜索" aria-haspopup="dialog" aria-keyshortcuts="/" title="Search / 搜索 (/)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><kbd>/</kbd></button>
+<button id="lang">中文</button>
+<a class="outline" href="https://github.com/open-context-memory/open-context-memory" data-cn="源码 ↗">Source ↗</a>
+</div>
+</header>
 <main>
 <section class="hero">
 <div><small><b></b> OPEN SOURCE &nbsp; / &nbsp; MIT LICENSE</small>
 <h1 data-cn="让 AI 助手共享|你的记忆。">Shared memory|for AI agents.</h1>
 <p data-cn="把偏好、项目决策和文档保存在自己的服务器上。通过 MCP 或 REST 接入不同的 AI 助手，随时调整应用权限。">Keep preferences, project decisions and documents on your own server. Give each AI client access through MCP or REST, and revoke it anytime.</p>
-<div class="actions"><a class="primary" href="https://ocm.lucene.cc/" data-cn="在线体验 ↗">Try Demo ↗</a><a class="outline" href="#start" data-cn="开始部署 ↓">Get started ↓</a><a href="architecture.html" data-cn="查看架构 →">Architecture →</a></div>
+<div class="actions"><a class="primary" href="https://ocm.lucene.cc/" data-cn="在线体验 ↗">Try Demo ↗</a><a class="outline" href="#start" data-cn="开始部署 ↓">Get started ↓</a><a href="architecture.html" data-cn="查看动态架构图 →">Explore architecture →</a></div>
 <p class="demo-note" data-cn="公开演示环境。输入内容可能由 AI 模型处理，请勿提交敏感信息。">Public demo. AI models may process your input. Please avoid sensitive data.</p>
 </div>
-<div class="visual"><canvas width="1200" height="1040" aria-hidden="true"></canvas></div>
+<div class="visual"><div class="orbits"><canvas width="1200" height="1040" aria-hidden="true"></canvas>
+<svg class="pulses" viewBox="0 0 1200 1040" aria-hidden="true">
+  <defs><mask id="back"><rect width="1200" height="1040" fill="white"/><path d="M285 352 600 186 915 352V728L600 888 285 728Z"/></mask></defs>
+  <g mask="url(#back)"><g transform="translate(600 515)">
+    <ellipse rx="540" ry="200" transform="rotate(-24.637)" pathLength="1000"/>
+    <ellipse rx="505" ry="231" transform="rotate(25.783)" pathLength="1000"/>
+    <ellipse rx="470" ry="262" transform="rotate(-52.712)" pathLength="1000"/>
+  </g></g>
+</svg></div></div>
 </section>
 <section id="start" class="home-start">
 <div><small>01 &nbsp; / &nbsp; QUICKSTART</small><h2 data-cn="选择连接方式">Connect your tools</h2>
@@ -57,9 +77,25 @@ uv run python device_login.py --url "$OCM_URL" --run codex</code></pre><aside ar
 <article><strong>remember · upload</strong><p data-cn="记录事实或导入文件，保留信息来源。">Save a fact or upload a document with its source.</p></article>
 <article><strong>recall · context · inspect</strong><p data-cn="查找相关记忆，生成提示词上下文，追溯原始记录。">Retrieve relevant memories, build a prompt and inspect the underlying records.</p></article>
 <article><strong>reflect · forget</strong><p data-cn="整理已有信息，按需遗忘不再适用的记忆。">Summarize patterns and retire memories you no longer need.</p></article>
-</div></section>
+</div>
+<a class="link" href="reference.html#tools" data-cn="查看工具参数与请求示例 →">Tool parameters and examples →</a>
+</section>
+<section id="library">
+<div><small>03 &nbsp; / &nbsp; DOCUMENTATION</small>
+<h2 data-cn="常用指南">Popular guides</h2>
+<p data-cn="按 / 搜索站内文档，查找命令、配置项或错误码。">Press / to search the docs for commands, settings or error codes.</p>
+</div>
+<div class="chapters">
+<a href="guide.html#oauth" data-cn="在 Codex 中通过 OAuth 登录">Connect Codex with OAuth</a>
+<a href="reference.html#documents" data-cn="上传文档并检查解析进度">Upload a file and check its status</a>
+<a href="architecture.html#flow" data-cn="跟踪记忆写入与检索流程">Trace a write or a query</a>
+<a href="guide.html#ollama" data-cn="用 Ollama 在本地提取事实">Extract facts locally with Ollama</a>
+<a href="operations.html#migration" data-cn="从 SQLite 迁移到 SurrealDB">Migrate from SQLite to SurrealDB</a>
+<a href="operations.html#troubleshooting" data-cn="排查常见问题">Troubleshoot common issues</a>
+</div>
+</section>
 </main>
 <footer>Open Context Memory <a href="https://github.com/open-context-memory/open-context-memory/issues" data-cn="反馈问题 ↗">Report an issue ↗</a></footer>
-<script src="common.js"></script>
-<script src="site.js?v=2"></script>
+<script src="common.js?v=3"></script>
+<script src="site.js?v=3"></script>
 </html>

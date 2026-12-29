@@ -6,18 +6,23 @@
 <meta name="description" content="Set up self-hosted memory with Docker. Connect over REST or MCP with API keys, browser OAuth or a device code.">
 <title data-cn="部署与连接指南 · Open Context Memory">Setup and connections · Open Context Memory</title>
 <link rel="icon" href="logo.svg">
-<link rel="stylesheet" href="site.css?v=2">
-<link rel="stylesheet" href="docs.css">
+<link rel="stylesheet" href="site.css?v=3">
+<link rel="stylesheet" href="docs.css?v=3">
 </head>
 <body>
 <header>
 <a href="/" class="brand"><img src="logo.svg" width="33" alt="">Open Context Memory</a>
 <nav>
-<a href="guide.html" aria-current="page" data-cn="文档">Docs</a>
+<a href="guide.html" aria-current="page" data-cn="接入指南">Guide</a>
+<a href="reference.html" data-cn="接口参考">API &amp; MCP</a>
 <a href="architecture.html" data-cn="系统架构">Architecture</a>
+<a href="operations.html" data-cn="运维">Operations</a>
+</nav>
+<div class="utilities">
+<button class="find" aria-label="Search / 搜索" aria-haspopup="dialog" aria-keyshortcuts="/" title="Search / 搜索 (/)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><kbd>/</kbd></button>
 <button id="lang">中文</button>
 <a class="outline" href="https://github.com/open-context-memory/open-context-memory" data-cn="源码 ↗">Source ↗</a>
-</nav>
+</div>
 </header>
 <main class="docs">
 <nav class="toc">
@@ -125,6 +130,7 @@ codex</code></pre>
     }
   }
 }</code></pre>
+<a href="reference.html#tools" data-cn="查看七个 MCP 工具的参数与示例 →">See arguments and examples for all seven MCP tools →</a>
 </section>
 
 <section id="browser">
@@ -167,9 +173,11 @@ MEMORY_SECURE_COOKIE=1</code></pre>
 </section>
 <p lang="en">For database options and backup requirements, see <a href="architecture.html#storage">storage and schema</a>.</p>
 <p lang="zh">数据库选型和备份要求见<a href="architecture.html#storage">存储与数据表</a>。</p>
+<p lang="zh">如遇部署问题，可查阅<a href="operations.html#troubleshooting">运维排查步骤</a>和<a href="reference.html#errors">接口错误码</a>。</p>
+<p lang="en">If setup fails, check the <a href="operations.html#troubleshooting">troubleshooting guide</a> and <a href="reference.html#errors">API error codes</a>.</p>
 </article>
 </main>
 <footer><a href="/">Open Context Memory</a><a href="https://github.com/open-context-memory/open-context-memory/issues" data-cn="反馈问题 ↗">Report an issue ↗</a></footer>
-<script src="common.js"></script>
+<script src="common.js?v=3"></script>
 </body>
 </html>

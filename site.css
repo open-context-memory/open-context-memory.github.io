@@ -2,7 +2,7 @@
 html{background:#09090f;color:#f6f5ff;font:16px Arial,"PingFang SC",sans-serif}
 body{margin:0;overflow-x:hidden;background:radial-gradient(ellipse 52% 42% at 75% 23%,#21134088,transparent)}
 header,main,footer{width:min(1160px,90%);margin:auto}
-header,header nav,.brand,.actions,.tabs,footer{display:flex;align-items:center;gap:28px}
+header,header nav,.utilities,.brand,.actions,.tabs,footer{display:flex;align-items:center;gap:28px}
 header,footer{justify-content:space-between;height:90px;font-size:14px;color:#beb9cd}
 .brand{gap:12px;color:white;font-size:20px;font-weight:650;letter-spacing:-.7px}
 button,a{font:inherit;cursor:pointer;color:inherit;text-decoration:none;background:none;border:0;padding:0}
@@ -14,7 +14,7 @@ button:hover,a:hover,.link{color:#bb9bff}
 .hero{padding:42px 0 68px}
 .hero>div:first-child{position:relative;z-index:1}
 .visual{position:relative;min-width:0}
-canvas{width:116%;margin:-3% -8%;display:block}
+.orbits{position:relative;width:116%;margin:-3% -8%}canvas{display:block;width:100%}
 small,strong,pre,aside{font:13px/1.6 ui-monospace,Menlo,monospace;color:#b699ff}
 small{letter-spacing:1.5px;font-size:12px}
 b{display:inline-block;height:7px;width:7px;border-radius:50%;margin:0 8px 1px 0;background:#ad88ff;box-shadow:0 0 12px #975bff}
@@ -27,7 +27,7 @@ p{font-size:18px;line-height:1.65;color:#ada9bc;max-width:490px}
 .actions .outline{padding:16px 20px}
 .demo-note{font-size:13px;color:#a59eb5;margin:14px 0 0;max-width:450px}
 @media(max-width:1020px){.actions a:last-child{flex-basis:100%}}
-.home-start,#tools,footer{border-top:1px solid #282631}
+.home-start,#tools,#library,footer{border-top:1px solid #282631}
 .home-start,#tools{padding:64px 0}
 .home-start{grid-template-columns:36% 58%;gap:6%;align-items:start}
 .home-start .link{display:inline-block;margin:0 14px 8px 0}
@@ -47,9 +47,9 @@ aside{padding:0 22px 20px;color:#aba3bd;font:14px/1.6 Arial,"PingFang SC",sans-s
 .grid{grid-template-columns:repeat(3,1fr);gap:5%;align-items:start;margin-top:36px}
 strong{font-size:16px}
 @media(max-width:800px){
-header{height:74px}.brand{font-size:15px;gap:6px}.brand img{width:24px}header nav{gap:13px}.outline{padding:8px;font-size:12px}
+
 .hero,.home-start,.grid{grid-template-columns:100%;gap:24px}
-.hero{padding:44px 0 0}canvas{width:100%;margin:0 auto;max-width:450px}
+.hero{padding:44px 0 0}.orbits{width:100%;margin:0 auto;max-width:450px}
 h1{font-size:clamp(41px,11vw,68px)}p{font-size:16px}
 .actions{gap:14px;font-size:14px}.primary,.actions .outline{padding:14px 16px}
 .home-start,#tools{padding:42px 0}.box{max-width:100%}footer{font-size:12px}
@@ -57,9 +57,60 @@ h1{font-size:clamp(41px,11vw,68px)}p{font-size:16px}
 
 html[lang=en] .docs [lang=zh],html[lang=zh] .docs [lang=en]{display:none}
 header nav [aria-current]{color:#d5bbff}
-@media(max-width:640px){
-header{height:auto;min-height:84px;flex-wrap:wrap;gap:12px;padding:18px 0}
-header nav{width:100%;gap:18px;font-size:14px}
-#lang{margin-left:auto}
-header nav .outline{padding:5px 8px}
+
+.utilities{gap:18px}
+.find{display:flex;align-items:center;gap:8px;padding:6px 0}
+.find svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+kbd{border:1px solid #494258;color:#c2b7d5;padding:2px 6px;border-radius:5px;font-size:12px}
+header nav a[aria-current]{color:#dfceff;text-decoration:underline;text-decoration-color:#a576ff;text-underline-offset:9px;text-decoration-thickness:2px}
+@media(max-width:1040px){
+  header,header nav,.utilities{gap:16px}
+  .brand{font-size:17px;gap:7px}.brand img{width:26px}
+  header .outline{padding:8px 10px}kbd{display:none}
+}
+@media(max-width:870px){
+  header{height:auto;flex-wrap:wrap;gap:16px 4px;padding:18px 0 22px}
+  header nav{order:3;width:100%;justify-content:space-between;gap:6px}
+  .utilities{gap:14px}
+}
+@media(max-width:520px){
+  header{font-size:13px}
+  .brand{font-size:15px;gap:6px}.brand img{width:23px}
+  header .outline{font-size:12px;padding:5px 8px}
+  .utilities{gap:10px}
+}
+@media(max-width:370px){
+  header nav{font-size:12px}
+  .brand{font-size:13px;gap:4px}
+  .utilities{gap:8px}
+  .utilities .outline{padding:5px}
+}
+.finder{background:#14121f;color:#eeeaf8;border:1px solid #504267;border-radius:16px;padding:0;width:min(92%,650px);max-height:78dvh;margin:10vh auto;box-shadow:0 25px 100px #0009}
+.finder::backdrop{background:#060511b5;backdrop-filter:blur(6px)}
+.finder form{display:flex;align-items:center;gap:12px;padding:16px;border-bottom:1px solid #3d3551;position:sticky;top:0;background:#14121f}
+.finder input{background:#090914;color:white;line-height:1.5;font-family:inherit;font-size:16px;border:1px solid #554766;border-radius:8px;width:100%;padding:12px}
+.finder button{font-size:24px;padding:4px 9px}
+.finder a{display:block;margin:6px;padding:12px 16px;border-radius:10px;color:#faf7ff}
+.finder a:hover,.finder a:focus{background:#2f234c}
+.finder small{display:block;letter-spacing:.3px;margin-bottom:5px}
+.finder p{font-size:14px;margin:6px 0 0;max-width:100%;overflow-wrap:anywhere}
+.finder .empty{padding:15px 20px}
+
+#tools>.link{display:inline-block;margin-top:12px}
+.pulses{position:absolute;inset:0;pointer-events:none;width:100%;height:100%}
+.pulses ellipse{fill:none;stroke:#e6dbff;stroke-width:6;stroke-dasharray:2 2 1 1 12 982;stroke-linecap:round;filter:drop-shadow(0 0 9px #bc8aff);animation:orbit 10s linear infinite}
+.pulses ellipse:nth-child(2){animation-duration:13s;animation-delay:-7s;animation-direction:reverse}
+.pulses ellipse:nth-child(3){animation-duration:15s;animation-delay:-4s}
+@keyframes orbit{to{stroke-dashoffset:-1000}}
+@media(prefers-reduced-motion:reduce){.pulses{display:none}}
+
+#library{display:grid;grid-template-columns:36% 58%;gap:6%;padding:64px 0}
+#library p{font-size:16px}
+.chapters a{display:flex;justify-content:space-between;gap:16px;align-items:center;padding:17px 0;border-bottom:1px solid #2b263b;line-height:1.5}
+.chapters a:first-child{padding-top:0}
+.chapters a:last-child{border-bottom:none}
+.chapters a:after{content:'→';color:#bb9bff}
+@media(max-width:800px){
+ #library{grid-template-columns:100%;gap:16px;padding:42px 0}
+ .grid{gap:14px}
 }

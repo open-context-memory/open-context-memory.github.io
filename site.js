@@ -62,3 +62,10 @@ c.shadowColor='#f6cbff';c.shadowBlur=48
 for(let y of [20,0,-20]){
  c.fillStyle=y===-20?'white':'#cfaaff';c.beginPath();c.moveTo(-66,y);c.lineTo(0,y-33);c.lineTo(66,y);c.lineTo(0,y+33);c.closePath();c.fill()
 }
+
+// Stop the decorative animation while the illustration is off screen.
+new IntersectionObserver(([entry]) => {
+  all('.pulses ellipse').forEach(orbit => {
+    orbit.style.animationPlayState = entry.isIntersecting ? 'running' : 'paused'
+  })
+}).observe($('.orbits'))

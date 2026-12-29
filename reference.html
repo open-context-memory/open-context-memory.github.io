@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Explore seven MCP tools and their REST equivalents. Work with documents, filter by scope and troubleshoot requests.">
+<title data-cn="接口参考 · Open Context Memory">REST and MCP reference · Open Context Memory</title>
+<link rel="icon" href="logo.svg">
+<link rel="stylesheet" href="site.css?v=3">
+<link rel="stylesheet" href="docs.css?v=3">
+</head>
+<body>
+<header>
+<a href="/" class="brand"><img src="logo.svg" width="33" alt="">Open Context Memory</a>
+<nav>
+<a href="guide.html" data-cn="接入指南">Guide</a>
+<a href="reference.html" aria-current="page" data-cn="接口参考">API &amp; MCP</a>
+<a href="architecture.html" data-cn="系统架构">Architecture</a>
+<a href="operations.html" data-cn="运维">Operations</a>
+</nav>
+<div class="utilities">
+<button class="find" aria-label="Search / 搜索" aria-haspopup="dialog" aria-keyshortcuts="/" title="Search / 搜索 (/)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><kbd>/</kbd></button>
+<button id="lang">中文</button>
+<a class="outline" href="https://github.com/open-context-memory/open-context-memory" data-cn="源码 ↗">Source ↗</a>
+</div>
+</header>
+<main class="docs">
+<nav class="toc">
+  <a href="#requests" data-cn="发送请求">Make a request</a>
+  <a href="#tools" data-cn="七个 MCP 工具">Seven MCP tools</a>
+  <a href="#documents" data-cn="文档处理">Documents</a>
+  <a href="#scopes" data-cn="检索范围">Scopes and lenses</a>
+  <a href="#errors" data-cn="排查错误">Troubleshooting</a>
+</nav>
+<article>
+<small>OPEN CONTEXT MEMORY &nbsp; / &nbsp; API</small>
+<h1 data-cn="REST 与 MCP 接口参考">REST and MCP reference</h1>
+<p lang="en">Write a note in one client and find it in another. Both clients must use the same user and context. New here? <a href="guide.html#connect">Choose a connection method</a>.</p>
+<p lang="zh">在一个客户端写入记忆，再用另一个客户端检索。两端需使用同一用户和 Context。首次接入可先<a href="guide.html#connect">选择连接方式</a>。</p>
+
+<section id="requests">
+<h2 data-cn="发送请求">Make a request</h2>
+<p lang="en">REST paths below start at <code>/api/v1/{context_id}</code>. Use <code>GET /me</code> to check your identity. Run these examples in the same shell after the <a href="guide.html#start">Docker quickstart</a>.</p>
+<p lang="zh">下文的 REST 路径均相对于 <code>/api/v1/{context_id}</code>。完成 <a href="guide.html#start">Docker 快速部署</a>后，在同一个终端运行示例。先用 <code>GET /me</code> 核对身份。</p>
+<pre><code>. ./.quickstart.env
+api="$SURREAL_MEMORY_URL/api/v1/$SURREAL_MEMORY_CONTEXT_ID"
+curl -fsS "$api/me" -H "Authorization: Bearer $SURREAL_MEMORY_API_KEY"</code></pre>
+<p lang="en">MCP uses Streamable HTTP at <code>/mcp</code>. Call <code>tools/list</code> for the current schemas. Pass a tool name and its arguments to <code>tools/call</code>. Omit <code>context_id</code> to use the credential’s context.</p>
+<p lang="zh">MCP 使用 <code>/mcp</code> 上的 Streamable HTTP。通过 <code>tools/list</code> 查看参数定义，再通过 <code>tools/call</code> 传入工具名和参数。省略 <code>context_id</code> 时，服务使用凭据绑定的分区。</p>
+<pre><code>{"name":"recall","arguments":{"query":"Kingfisher","k":3}}</code></pre>
+</section>
+
+<section id="tools">
+<h2 data-cn="七个 MCP 工具与对应的 REST 路径">Seven MCP tools and their REST paths</h2>
+<p data-cn="以下 JSON 对应 MCP 的 arguments 字段。遗忘预览使用 REST。写入和上传需要 memory:write，读取使用 memory:read。">Use each JSON example as the MCP arguments field. The forget preview uses REST. Writes and uploads require memory:write. Reads use memory:read.</p>
+<h3 id="remember">remember · <code>POST /facts</code></h3>
+<p data-cn="none 仅保存原文，full 会尝试抽取事实，preview 可以预览抽取结果而不保存。">Use none to save the original text, full to also extract facts, or preview to inspect extraction without saving.</p>
+<pre><code>{"text":"We chose SQLite for offline search.","infer":"none"}</code></pre>
+<h3 id="recall">recall · <code>POST /query</code></h3>
+<p data-cn="查看 hits 中的匹配记录。k 可取 1 至 50，默认 10。检索模式支持 hybrid、bm25、vector 和 graph。">Read matches from hits. Set k from 1 to 50, with a default of 10. Choose hybrid, bm25, vector or graph search.</p>
+<pre><code>{"query":"SQLite","mode":"bm25","k":3}</code></pre>
+<h3 id="context">context · <code>POST /context</code></h3>
+<p data-cn="将检索结果整理成带有 [S1] 等来源标记的 Markdown，供模型参考。">Build a Markdown excerpt with source markers such as [S1] for a model prompt.</p>
+<pre><code>{"query":"SQLite","k":3}</code></pre>
+<h3 id="reflect">reflect · <code>POST /reflect</code></h3>
+<p data-cn="返回总结和证据 ID。未配置模型时返回匹配摘录。设为 persist=true 时需要写入权限，有匹配时才会保存。">Return a summary and evidence IDs. Offline mode returns excerpts. Setting persist to true requires write access and saves the result when there are matches.</p>
+<pre><code>{"query":"SQLite","persist":false}</code></pre>
+<h3 id="upload">upload · <code>POST /documents</code></h3>
+<p data-cn="将文件内容编码为 Base64。此例上传内容为 SQLite 的文本文件。">Encode the file bytes in Base64. This example uploads a text file containing the word SQLite.</p>
+<pre><code>{"filename":"decision.txt","bytes_base64":"U1FMaXRl"}</code></pre>
+<h3 id="inspect">inspect · <code>GET /documents/{id}</code></h3>
+<p lang="en">Replace <code>doc:…</code> with the entire upload ID. Other references include <code>entity:person/alice</code> and <code>trace:{id}</code>, corresponding to <code>GET /entities/person/alice</code> and <code>GET /traces/{id}</code>.</p>
+<p lang="zh">用上传返回的完整 ID 替换 <code>doc:…</code>。也可查询 <code>entity:person/alice</code> 和 <code>trace:{id}</code>，分别对应 <code>GET /entities/person/alice</code> 和 <code>GET /traces/{id}</code>。</p>
+<pre><code>{"ref":"document:doc:…"}</code></pre>
+<h3 id="forget">forget · <code>POST /forget</code></h3>
+<p lang="en"><strong>Preview first.</strong> MCP arguments such as <code>{"query":"Atlas42"}</code> immediately mark matching memories as forgotten. Use REST with <code>dryRun</code> to check the affected count in <code>deleted</code>. Both require <code>memory:forget</code>, which the demo key lacks. Avoid <code>purge=true</code> as it removes history and clears partition traces.</p>
+<p lang="zh"><strong>先预览影响范围。</strong> MCP 传入 <code>{"query":"Atlas42"}</code> 会立即标记匹配记录为已遗忘。请先通过 REST 的 <code>dryRun</code> 在 <code>deleted</code> 中查看影响数量。两者均需 <code>memory:forget</code>，演示密钥没有此权限。慎用 <code>purge=true</code>，它会删除历史记录并清空分区追踪。</p>
+<pre><code>curl -fsS "$api/forget" -H "Authorization: Bearer $SURREAL_MEMORY_API_KEY" \
+  --json '{"query":"Atlas42","dryRun":true}'</code></pre>
+</section>
+
+<section id="documents">
+<h2 data-cn="上传并检查文档">Upload and check a document</h2>
+<p data-cn="支持 UTF-8 文本、HTML、带文本层的 PDF、DOCX、PPTX 和 ODT。每个文件最大 8 MiB。扫描件请先自行识别文字。">Upload UTF-8 text, HTML, PDFs with a text layer, DOCX, PPTX or ODT up to 8 MiB per file. Run OCR on scans before uploading.</p>
+<pre><code>curl -fsS "$api/documents" -H "Authorization: Bearer $SURREAL_MEMORY_API_KEY" \
+  -F file=@README.md</code></pre>
+<p lang="en">Copy the full <code>id</code> from the response, including <code>doc:</code>. Replace the placeholder below and repeat the status check while the file is <code>queued</code>.</p>
+<p lang="zh">复制响应中的完整 <code>id</code>，包括 <code>doc:</code> 前缀。替换下方示例值，状态为 <code>queued</code> 时稍后再查。</p>
+<pre><code>doc_id='doc:…'
+curl -fsS "$api/documents/$doc_id" -H "Authorization: Bearer $SURREAL_MEMORY_API_KEY"</code></pre>
+<p lang="en">At <code>ready</code>, search just the document passages. At <code>failed</code>, check the file format and extractable text. Replacing a document with <code>PUT /documents/{id}</code> requires both write and forget permissions.</p>
+<p lang="zh">状态变为 <code>ready</code> 后可单独检索文档片段。若为 <code>failed</code>，检查文件格式和可提取的文本。使用 <code>PUT /documents/{id}</code> 替换文档需同时具有写入和遗忘权限。</p>
+<pre><code>curl -fsS "$api/documents/query" -H "Authorization: Bearer $SURREAL_MEMORY_API_KEY" \
+  --json '{"query":"Docker","mode":"bm25"}'</code></pre>
+</section>
+
+<section id="scopes">
+<h2 data-cn="按范围筛选记忆">Filter by scope</h2>
+<p lang="en">Register a path before using it. Set <code>scopes</code> on writes and <code>lens</code> on reads. The lens also matches nested paths. These filters apply within a partition. Use separate <a href="architecture.html#identity">users or contexts</a> for isolation.</p>
+<p lang="zh">先注册路径，写入时指定 <code>scopes</code>，读取时用 <code>lens</code> 匹配路径及其子路径。范围仅用于分区内筛选。隔离数据请使用独立的<a href="architecture.html#identity">用户或 Context</a>。</p>
+<pre><code>curl -fsS "$api/scopes" -H "Authorization: Bearer $SURREAL_MEMORY_API_KEY" \
+  --json '{"path":"team/search"}'
+curl -fsS "$api/facts" -H "Authorization: Bearer $SURREAL_MEMORY_API_KEY" \
+  --json '{"text":"Use SQLite offline.","infer":"none","scopes":["team/search"]}'
+curl -fsS "$api/query" -H "Authorization: Bearer $SURREAL_MEMORY_API_KEY" \
+  --json '{"query":"SQLite","lens":"team/search"}'</code></pre>
+</section>
+
+<section id="errors">
+<h2 data-cn="排查错误">Troubleshooting</h2>
+<p lang="en">REST errors include a <code>message</code>. For MCP, check <code>result.isError</code> and <code>result.structuredContent.error</code> even when HTTP returns 200. JSON-RPC code <code>-32602</code> indicates invalid arguments.</p>
+<p lang="zh">REST 错误会返回 <code>message</code>。MCP 即使返回 HTTP 200，也要检查 <code>result.isError</code> 和 <code>result.structuredContent.error</code>。JSON-RPC 错误码 <code>-32602</code> 表示工具参数无效。</p>
+<dl>
+<dt id="http-401">401 · Unauthorized</dt>
+<dd data-cn="检查 Bearer 凭据、Context 与 OAuth 资源。REST 和 MCP 需要各自的 OAuth 令牌。">Check your bearer credential, context and OAuth resource. REST and MCP require separate OAuth tokens.</dd>
+<dt id="http-403">403 · Forbidden</dt>
+<dd data-cn="检查授权权限和已注册的范围路径。新增权限需要重新授权。">Check granted permissions and registered scope paths. Request consent again to expand an OAuth grant.</dd>
+<dt id="http-409">409 · Conflict</dt>
+<dd data-cn="并发更新后先重新读取。重试同一笔写入时保留原始请求和 Idempotency-Key，新操作请用新键。">Read the current state after a concurrent update. Retry an identical write with its original Idempotency-Key. Use a new key for a different operation.</dd>
+<dt id="http-413">413 · Content Too Large</dt>
+<dd data-cn="拆分超过 8 MiB 的文件。REST 请求体上限为 12 MiB。">Split files larger than 8 MiB. REST request bodies are limited to 12 MiB.</dd>
+</dl>
+</section>
+</article>
+</main>
+<footer><a href="/">Open Context Memory</a><a href="https://github.com/open-context-memory/open-context-memory/issues" data-cn="反馈问题 ↗">Report an issue ↗</a></footer>
+<script src="common.js?v=3"></script>
+</body>
+</html>

@@ -6,18 +6,24 @@
 <meta name="description" content="Trace a memory write or query through REST, MCP, identity checks, the memory engine and SQLite or SurrealDB.">
 <title data-cn="系统架构 · Open Context Memory">System architecture · Open Context Memory</title>
 <link rel="icon" href="logo.svg">
-<link rel="stylesheet" href="site.css?v=2">
-<link rel="stylesheet" href="docs.css">
+<link rel="stylesheet" href="site.css?v=3">
+<link rel="stylesheet" href="docs.css?v=3">
+<link rel="stylesheet" href="architecture.css?v=3">
 </head>
 <body>
 <header>
 <a href="/" class="brand"><img src="logo.svg" width="33" alt="">Open Context Memory</a>
 <nav>
-<a href="guide.html" data-cn="文档">Docs</a>
+<a href="guide.html" data-cn="接入指南">Guide</a>
+<a href="reference.html" data-cn="接口参考">API &amp; MCP</a>
 <a href="architecture.html" aria-current="page" data-cn="系统架构">Architecture</a>
+<a href="operations.html" data-cn="运维">Operations</a>
+</nav>
+<div class="utilities">
+<button class="find" aria-label="Search / 搜索" aria-haspopup="dialog" aria-keyshortcuts="/" title="Search / 搜索 (/)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><kbd>/</kbd></button>
 <button id="lang">中文</button>
 <a class="outline" href="https://github.com/open-context-memory/open-context-memory" data-cn="源码 ↗">Source ↗</a>
-</nav>
+</div>
 </header>
 <main class="docs">
 <nav class="toc">
@@ -31,41 +37,59 @@
 <article>
 <small>OPEN CONTEXT MEMORY &nbsp; / &nbsp; ARCHITECTURE</small>
 <h1 data-cn="系统架构">System architecture</h1>
-<p data-cn="应用通过 REST 保存一条项目决策，Codex 就能通过 MCP 找回它。两个入口共享记忆引擎，使用同一用户和 Context 才能读到同一份数据。">An app can save a decision over REST and Codex can recall it over MCP. Both interfaces use the same memory engine. They share data when the user and context match.</p>
+<p data-cn="选择一个操作和入口，观察请求如何到达存储层，以及结果如何返回客户端。">Choose an operation and an interface to trace a request to storage and back.</p>
 <section id="flow">
-<h2 data-cn="一次请求如何处理">Follow a request</h2>
+<h2 class="sr-only" data-cn="请求流程">Request flow</h2>
 <figure class="diagram">
-<div class="switches">
-  <button aria-pressed="true" data-cn="写入记忆">Write</button>
-  <button aria-pressed="false" data-cn="检索记忆">Recall</button>
-</div>
-<div class="pipeline" aria-live="polite">
-  <div class="ports">
-    <div><strong>REST</strong><code data-read="POST /query">POST /facts</code></div>
-    <div><strong>MCP</strong><code data-read="recall">remember</code></div>
+  <div class="controls">
+    <div class="modes" role="group" aria-label="Operation">
+      <button aria-pressed="true" data-cn="写入">Write</button>
+      <button aria-pressed="false" data-cn="检索">Recall</button>
+      <button aria-pressed="false" data-cn="上传">Upload</button>
+    </div>
+    <button id="play"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2v12M12 2v12" stroke="currentColor" stroke-width="3"/></svg><span>Pause</span></button>
   </div>
-  <div class="join"></div>
-  <div class="stage"><strong data-cn="API Key 或 OAuth">API key or OAuth</strong><span data-cn="核对用户、Context、权限">Check user, context and permissions</span></div>
-  <div class="down"></div>
-  <div class="stage engine"><strong data-cn="共享记忆引擎">Shared memory engine</strong>
-    <span data-write data-cn="保存原文，按需提取实体与关系">Keep the source and optionally extract entities and relations</span>
-    <span data-recall hidden data-cn="根据查询和检索范围生成检索请求">Prepare a search using the query and scope filters</span>
+  <div class="network">
+    <svg class="wires" aria-hidden="true">
+      <path class="wire" /><path class="wire" /><path class="wire" /><path class="wire" />
+      <g class="signal"><path class="trail"/><circle r="4"/></g>
+    </svg>
+    <button class="node port" aria-pressed="true"><strong>REST</strong><code>POST /facts</code></button>
+    <button class="node port" aria-pressed="false"><strong>MCP</strong><code>remember</code></button>
+    <div class="node gate">
+      <svg class="symbol" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 27 7v8Q27 24 16 29 5 24 5 15V7Z"/><path d="m11 16 3 3 7-7"/></svg>
+      <strong data-cn="身份与权限">Access</strong>
+      <span>Key / OAuth</span>
+    </div>
+    <div class="node core">
+      <img class="symbol" width="32" height="32" src="logo.svg" alt="">
+      <strong data-cn="记忆引擎">Engine</strong>
+      <span data-cn="用户 × Context">User × Context</span>
+    </div>
+    <div class="node store">
+      <svg class="symbol" viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="16" cy="8" rx="11" ry="5"/><path d="M5 8v16a11 5 0 0 0 22 0V8M5 16a11 5 0 0 0 22 0"/></svg>
+      <strong data-cn="存储">Storage</strong>
+      <span>SQLite / SurrealDB</span>
+    </div>
   </div>
-  <div class="down"></div>
-  <div class="stage"><strong data-cn="用户 × Context">User × Context</strong>
-   <span data-write data-cn="检查版本并提交分区变更">Check the revision and commit changes</span>
-   <span data-recall hidden data-cn="读取分区数据，评分并返回匹配记录">Read candidates, rank matches and return results</span>
-  </div>
-  <div class="down"></div>
-  <div class="stage storage"><strong data-cn="SQLite 或 SurrealDB">SQLite or SurrealDB</strong></div>
-</div>
-<figcaption data-cn="两种入口任选其一。REST 路径相对于 /api/v1/{context_id}，MCP 工具通过 /mcp 调用。">Choose either interface. REST paths are relative to /api/v1/{context_id}. MCP tools run through /mcp.</figcaption>
+  <div class="key"><span data-cn="请求">Request</span><span data-cn="响应">Response</span></div>
+  <figcaption>
+    <div class="sequence"><output aria-live="off"></output><progress max="6" value="0"></progress><button id="next" data-cn="下一步 →">Next step →</button></div>
+    <div class="explanation"></div>
+  </figcaption>
 </figure>
+<p lang="zh">这是流程示意图，无需登录，也不会发送实际请求。REST 路径以 <code>/api/v1/{context_id}</code> 开头，MCP 通过 <code>/mcp</code> 调用。<a href="reference.html#tools">查看请求示例 →</a></p>
+<p lang="en">This simulation sends no requests. REST paths start with <code>/api/v1/{context_id}</code>. MCP tools use <code>/mcp</code>. <a href="reference.html#tools">Explore examples →</a></p>
 </section>
 <section id="identity">
 <h2 data-cn="谁能读取这条记忆？">Who can read a memory?</h2>
 <p data-cn="服务先解析凭据，再校验 REST 路径或 MCP 请求中的 Context。用户名或 Context 任一不同，就会进入不同分区。同一分区里的 scope 和 lens 只用于筛选记录。">The service resolves the credential, then checks the context in the REST path or MCP request. Changing the user or context selects a different partition. Within a partition, scopes and lenses filter records.</p>
 <p data-cn="网页通过会话访问个人账号的 default 分区。OAuth 令牌绑定到 REST 或 MCP 资源，读、写、遗忘分别授权。需要管理凭据时使用合适权限的 API Key。">The web session opens the account’s default context. OAuth tokens are scoped to REST or MCP, with separate grants for reading, writing and forgetting. Credential management requires an API key with the appropriate permissions.</p>
+<dl>
+<dt data-cn="让脚本和 Codex 共享记忆">Share a memory between a script and Codex</dt>
+<dd lang="en">Sign in to Codex with OAuth. In the script, use an API key from the same web account and set the context to <code>default</code>. A note saved by the script can then be retrieved with <code>recall</code>. The quickstart demo key belongs to a separate user.</dd>
+<dd lang="zh">Codex 通过 OAuth 登录后，脚本使用同一网页账号的 API Key，把 Context 设为 <code>default</code>。此时脚本写入的记录可以由 Codex 通过 <code>recall</code> 找回。快速启动生成的演示密钥属于另一个用户。</dd>
+</dl>
 <a href="guide.html#connect" data-cn="选择连接方式 →">Choose a connection method →</a>
 </section>
 <section id="memory">
@@ -73,6 +97,9 @@
 <dl>
 <dt data-cn="写入与来源">Writes and sources</dt>
 <dd data-cn="客户端决定何时调用 remember。infer=none 保留原文，preview 仅预览，full 还会尝试提取事实。聊天会保存双方发言。上传的文件进入队列，解析后的片段保留来源。">The client decides when to call remember. Use infer=none to save the original, preview for a dry run, or full to also extract facts. Chat saves both sides of a conversation. Uploaded files enter a queue that produces chunks linked to the source.</dd>
+<dt data-cn="哪些信息会被保存？">What gets saved?</dt>
+<dd lang="en">The service does not decide which facts have long-term value. Filter sensitive content before sending it. <code>MEMORY_JUDGE_PATTERN</code> can hold individual facts for review in full or none mode. The original text remains in the review queue.</dd>
+<dd lang="zh">服务不会自动判断内容的长期价值。敏感信息应在发送前过滤。<code>MEMORY_JUDGE_PATTERN</code> 可以让单条写入在 full 或 none 模式下命中规则时进入待审核状态，暂存记录仍包含原文。</dd>
 <dt data-cn="检索与模型">Search and models</dt>
 <dd data-cn="离线检索可利用 BM25、词频余弦相似度和一跳图关系。可选接入 Ollama。配置外部向量服务时，查询和候选文本会发送给该服务。">Offline search can use BM25, term-frequency cosine similarity and one-hop graph relationships. Ollama is optional. An external embedding provider receives both queries and candidate text.</dd>
 <dt data-cn="历史与遗忘">History and forgetting</dt>
@@ -92,7 +119,7 @@
 <dt><code>memory_entity · memory_attribute · memory_relation</code></dt>
 <dd data-cn="提交快照时同步生成实体、属性和关系，供图查询使用。直接修改这些表会在下次重建时被覆盖。">Entities, attributes and relations are projected in the same transaction for graph queries. The next rebuild overwrites direct edits to these tables.</dd>
 </dl>
-<a href="https://github.com/open-context-memory/open-context-memory/blob/main/schema.surql" data-cn="查看建表源码 ↗">View schema source ↗</a>
+<a href="operations.html#migration" data-cn="迁移已有数据 →">Migrate existing data →</a> &nbsp; <a href="https://github.com/open-context-memory/open-context-memory/blob/main/schema.surql" data-cn="查看建表源码 ↗">View schema source ↗</a>
 </section>
 <section id="limits">
 <h2 data-cn="部署边界">Deployment limits</h2>
@@ -102,8 +129,8 @@
 </section>
 </article>
 </main>
-<script defer src="architecture.js"></script>
 <footer><a href="/">Open Context Memory</a><a href="https://github.com/open-context-memory/open-context-memory/issues" data-cn="反馈问题 ↗">Report an issue ↗</a></footer>
-<script src="common.js"></script>
+<script src="common.js?v=3"></script>
+<script src="architecture.js?v=3"></script>
 </body>
 </html>

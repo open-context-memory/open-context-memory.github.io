@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Back up Open Context Memory, migrate SQLite data to SurrealDB, configure models and troubleshoot your deployment.">
+<title data-cn="自托管运维 · Open Context Memory">Operations · Open Context Memory</title>
+<link rel="icon" href="logo.svg">
+<link rel="stylesheet" href="site.css?v=3">
+<link rel="stylesheet" href="docs.css?v=3">
+</head>
+<body>
+<header>
+<a href="/" class="brand"><img src="logo.svg" width="33" alt="">Open Context Memory</a>
+<nav>
+<a href="guide.html" data-cn="接入指南">Guide</a>
+<a href="reference.html" data-cn="接口参考">API &amp; MCP</a>
+<a href="architecture.html" data-cn="系统架构">Architecture</a>
+<a href="operations.html" aria-current="page" data-cn="运维">Operations</a>
+</nav>
+<div class="utilities">
+<button class="find" aria-label="Search / 搜索" aria-haspopup="dialog" aria-keyshortcuts="/" title="Search / 搜索 (/)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><kbd>/</kbd></button>
+<button id="lang">中文</button>
+<a class="outline" href="https://github.com/open-context-memory/open-context-memory" data-cn="源码 ↗">Source ↗</a>
+</div>
+</header>
+<main class="docs">
+<nav class="toc">
+  <a href="#storage" data-cn="选择存储">Choose storage</a>
+  <a href="#backup" data-cn="备份与恢复">Back up and restore</a>
+  <a href="#migration" data-cn="迁移到 SurrealDB">Migrate to SurrealDB</a>
+  <a href="#models" data-cn="模型与检索">Models and search</a>
+  <a href="#troubleshooting" data-cn="故障排查">Troubleshooting</a>
+</nav>
+<article>
+<small>OPEN CONTEXT MEMORY &nbsp; / &nbsp; OPERATIONS</small>
+<h1 data-cn="自托管运维">Self-hosting operations</h1>
+<p lang="en">These commands assume the <a href="guide.html#start">Docker Compose quickstart</a>. Run them in the project directory, using the same Compose project and data volume as the running service.</p>
+<p lang="zh">以下命令适用于通过 <a href="guide.html#start">Docker Compose 快速部署</a>的服务。请在项目目录中执行，沿用原来的 Compose 项目和数据卷。</p>
+
+<section id="storage">
+<h2 data-cn="选择存储">Choose storage</h2>
+<p lang="en"><strong>SQLite</strong> works out of the box. Leave <code>SURREALDB_URL</code> unset to keep accounts and memories in <code>/data/memory.db</code>. For small deployments, run one service instance.</p>
+<p lang="zh"><strong>SQLite</strong> 开箱即用。保持 <code>SURREALDB_URL</code> 未设置，账号和记忆会存入 <code>/data/memory.db</code>。小规模部署建议运行单个服务实例。</p>
+<p lang="en"><strong>SurrealDB 4.x</strong> adds <a href="architecture.html#storage">graph queries</a>. For a new installation, provision a persistent database and run the project's <a href="https://github.com/open-context-memory/open-context-memory/blob/main/schema.surql">schema.surql ↗</a> as an administrator. The namespace and database names must match the schema. Use an origin reachable from the container and replace all placeholders in <code>.env</code>.</p>
+<p lang="zh"><strong>SurrealDB 4.x</strong> 支持<a href="architecture.html#storage">图查询</a>。全新部署时，准备持久化数据库，以管理员身份执行项目中的 <a href="https://github.com/open-context-memory/open-context-memory/blob/main/schema.surql">schema.surql ↗</a>。命名空间和库名要与脚本一致。在 <code>.env</code> 中将示例地址替换为容器可访问的服务根地址，填入实际凭据。</p>
+<pre><code>SURREALDB_URL=https://db.example.org
+SURREALDB_NS=memory
+SURREALDB_DB=memory
+SURREALDB_USER=your_database_user
+SURREALDB_PASS=your_database_password</code></pre>
+<p lang="en">For an empty installation, run <code>docker compose up -d --build --wait memory</code>. Already have SQLite data? <a href="#migration">Migrate first</a>. Setting the URL switches accounts and memory to the new database without copying existing records.</p>
+<p lang="zh">空库首次启动用 <code>docker compose up -d --build --wait memory</code>。已有 SQLite 数据时请<a href="#migration">先迁移</a>。指定数据库地址会切换账号与记忆的存储位置，旧数据不会自动复制。</p>
+</section>
+
+<section id="backup">
+<h2 data-cn="备份与恢复">Back up and restore</h2>
+<p lang="en">Stop all writers. Copy the entire data directory to a private location outside the repository. This includes the SQLite files and, for web accounts, the original <code>memory.db.fernet</code> key needed to decrypt stored API keys.</p>
+<p lang="zh">停止所有写入，将完整数据目录复制到仓库外的私有目录。除了 SQLite 文件，还要保留网页账号的 <code>memory.db.fernet</code> 原密钥，读取已保存的 API Key 时需要它。</p>
+<pre><code>docker compose stop memory &amp;&amp;
+backup=$(mktemp -d "$HOME/ocm-backup.XXXXXXXX") &amp;&amp;
+docker compose cp memory:/data/. "$backup/" &amp;&amp;
+ls -la "$backup"</code></pre>
+<p lang="en">With SurrealDB, also take a database backup during the same pause. Keep the matching key file and service settings protected. Resume with <code>docker compose up -d --wait memory</code> unless you are migrating.</p>
+<p lang="zh">使用 SurrealDB 时，同一停写窗口内还要单独备份外部数据库。妥善保管配套密钥和服务配置。如不继续迁移，用 <code>docker compose up -d --wait memory</code> 恢复服务。</p>
+<h3 data-cn="先验证恢复结果">Test a restore</h3>
+<p data-cn="在隔离环境中将备份还原到空卷，保留原目录结构，让容器用户 10001 可读写。使用 SurrealDB 时还需恢复对应的数据库。启动匹配版本的服务，验证登录、密钥读取和已知记忆检索，确认后再切换流量。">Restore into an empty volume in an isolated environment. Keep the directory layout and grant the container user (UID 10001) read and write access. Restore the matching external database if needed. Start the same service version and verify login, key retrieval and a known memory before switching traffic.</p>
+</section>
+
+<section id="migration">
+<h2 data-cn="从 SQLite 迁移到 SurrealDB">Migrate SQLite to SurrealDB</h2>
+<p lang="en">Keep all writers stopped after the <a href="#backup">backup</a>. Prepare an empty target with the <a href="#storage">schema and settings above</a>. Leave the original key in the volume. The importer cannot merge existing databases.</p>
+<p lang="zh"><a href="#backup">备份</a>后保持停写。按<a href="#storage">上面的说明</a>在空目标库建表，设置连接参数，原密钥留在数据卷中。迁移工具无法合并已有数据库。</p>
+<h3 data-cn="1. 检查源库">1. Check the source</h3>
+<pre><code>docker compose run --rm --no-deps -T memory python migration.py --source /data/memory.db</code></pre>
+<p lang="en">The <code>dry-run</code> report counts source records only. Confirm the account and partition counts before applying.</p>
+<p lang="zh"><code>dry-run</code> 仅统计源库记录。核对账号数和记忆分区数，再执行导入。</p>
+<h3 data-cn="2. 导入并读回核对">2. Import and verify</h3>
+<pre><code>docker compose run --rm --no-deps -T memory python migration.py --source /data/memory.db --apply</code></pre>
+<p lang="en">Wait for <code>"mode": "verified"</code>, then run <code>docker compose up -d --wait memory</code>. Test sign-in and retrieval before allowing writes. On failure, retry with a fresh empty target. Partitions commit separately.</p>
+<p lang="zh">看到 <code>"mode": "verified"</code> 后执行 <code>docker compose up -d --wait memory</code>。恢复写入前，验证登录与检索。各分区单独提交，失败后请用新的空目标库重试。</p>
+<p lang="en"><strong>Rollback.</strong> Stop writers, preserve any changes made since cutover, unset <code>SURREALDB_URL</code> in the shell and configuration, and restore the SQLite backup with its key. Later writes do not sync back automatically.</p>
+<p lang="zh"><strong>回滚时</strong>先停写，另存切换后的新增数据，在终端与配置中取消 <code>SURREALDB_URL</code>，再还原 SQLite 备份及其密钥。切换后的写入不会自动同步回 SQLite。</p>
+</section>
+
+<section id="models">
+<h2 data-cn="模型与检索">Models and search</h2>
+<p lang="en">Offline mode uses rules and local search. For model-assisted extraction and answers, use <a href="guide.html#ollama">local Ollama</a> or configure a Chat Completions endpoint in <code>.env</code>. Replace the example values and clear any previous Ollama provider setting before using a gateway.</p>
+<p lang="zh">离线模式使用规则抽取和本地检索。需要模型抽取与问答时，可选<a href="guide.html#ollama">本地 Ollama</a>，或在 <code>.env</code> 中配置兼容 Chat Completions 的网关。使用网关时清除原来的 Ollama 提供方设置，替换示例值。</p>
+<pre><code>MEMORY_MODEL_URL=https://inference.example.org/v1
+MEMORY_MODEL_KEY=your_gateway_key
+MEMORY_MODEL=your_chat_model
+MEMORY_EXTRACTION_RETRIES=1</code></pre>
+<p lang="en">Optional <code>MEMORY_EMBED_MODEL</code> sends queries and candidate text to the same provider for embeddings. Enable it only if the provider supports this and may receive that content. Apply settings with <code>docker compose up -d --wait memory</code>.</p>
+<p lang="zh">可选的 <code>MEMORY_EMBED_MODEL</code> 会把查询和候选文本发送给同一服务生成向量。确认服务支持向量接口且允许外发这些内容后再启用。运行 <code>docker compose up -d --wait memory</code> 应用配置。</p>
+</section>
+
+<section id="troubleshooting">
+<h2 data-cn="故障排查">Troubleshooting</h2>
+<pre><code>docker compose ps
+curl -fsS http://127.0.0.1:18120/api/v1/health
+docker compose logs --tail=50 memory</code></pre>
+<p data-cn="改过端口时请同步替换 18120。健康检查只确认服务能响应。再用已知记忆验证存储与检索。分享日志前先移除敏感信息。">Replace 18120 if you changed the port. The health endpoint confirms the service responds. Query a known memory to test storage and retrieval. Redact sensitive values before sharing logs.</p>
+<dl>
+<dt data-cn="登录后记忆为空">Memories missing after login</dt>
+<dd lang="en">Check the <a href="guide.html#connect">user and context</a>, Compose project, volume and database URL. The demo and personal accounts have separate partitions.</dd>
+<dd lang="zh">核对<a href="guide.html#connect">用户与 Context</a>、Compose 项目、挂载卷及数据库地址。演示用户和个人账号使用不同分区。</dd>
+<dt data-cn="迁移提示缺少原密钥">Original key required</dt>
+<dd data-cn="检查 /data/memory.db.fernet 是否来自同一份备份，并确认容器用户能读取。新生成的密钥无法解密旧记录。">Check that /data/memory.db.fernet comes from the same backup and is readable by the container user. A newly generated key cannot decrypt existing records.</dd>
+<dt data-cn="模型抽取返回 502">Extraction returns 502</dt>
+<dd data-cn="检查网关地址、模型名称及返回的 triples 数组。格式错误默认重试一次，MEMORY_EXTRACTION_RETRIES 可设为 0 至 2。网络故障不触发格式重试。">Check the gateway URL, model name and returned triples array. Malformed output gets one retry by default. Set MEMORY_EXTRACTION_RETRIES from 0 to 2. Network errors do not trigger format retries.</dd>
+</dl>
+</section>
+</article>
+</main>
+<footer><a href="/">Open Context Memory</a><a href="https://github.com/open-context-memory/open-context-memory/issues" data-cn="反馈问题 ↗">Report an issue ↗</a></footer>
+<script src="common.js?v=3"></script>
+</body>
+</html>
