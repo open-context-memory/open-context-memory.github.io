@@ -5,25 +5,25 @@
 <meta name="description" content="Open Context Memory is a self-hosted memory service for AI agents. Connect via MCP or REST, share context across clients, and control access.">
 <title>Open Context Memory · Self-hosted memory for AI agents</title>
 <link rel="icon" href="logo.svg">
-<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="site.css?v=2">
 <header><a href="/" class="brand"><img src="logo.svg" width="33" alt="">Open Context Memory</a>
-<nav><a href="#start" data-cn="快速开始">Quickstart</a><a href="https://github.com/open-context-memory/open-context-memory#readme" data-cn="文档 ↗">Docs ↗</a><button id="lang">中文</button><a class="outline" href="https://github.com/open-context-memory/open-context-memory">GitHub ↗</a></nav></header>
+<nav><a href="#start" data-cn="快速开始">Quickstart</a><a href="guide.html" data-cn="文档">Docs</a><button id="lang">中文</button><a class="outline" href="https://github.com/open-context-memory/open-context-memory">GitHub ↗</a></nav></header>
 <main>
 <section class="hero">
 <div><small><b></b> OPEN SOURCE &nbsp; / &nbsp; MIT LICENSE</small>
 <h1 data-cn="让 AI 助手共享|你的记忆。">Shared memory|for AI agents.</h1>
 <p data-cn="把偏好、项目决策和文档保存在自己的服务器上。通过 MCP 或 REST 接入不同的 AI 助手，随时调整应用权限。">Keep preferences, project decisions and documents on your own server. Give each AI client access through MCP or REST, and revoke it anytime.</p>
-<div class="actions"><a class="primary" href="https://ocm.lucene.cc/" data-cn="在线体验 ↗">Try Demo ↗</a><a class="outline" href="#start" data-cn="开始部署 ↓">Get started ↓</a><a href="https://github.com/open-context-memory/open-context-memory/blob/main/spec_agent_memory.md" data-cn="查看架构 ↗">Architecture ↗</a></div>
+<div class="actions"><a class="primary" href="https://ocm.lucene.cc/" data-cn="在线体验 ↗">Try Demo ↗</a><a class="outline" href="#start" data-cn="开始部署 ↓">Get started ↓</a><a href="architecture.html" data-cn="查看架构 →">Architecture →</a></div>
 <p class="demo-note" data-cn="公开演示环境。输入内容可能由 AI 模型处理，请勿提交敏感信息。">Public demo. AI models may process your input. Please avoid sensitive data.</p>
 </div>
 <div class="visual"><canvas width="1200" height="1040" aria-hidden="true"></canvas></div>
 </section>
-<section id="start">
+<section id="start" class="home-start">
 <div><small>01 &nbsp; / &nbsp; QUICKSTART</small><h2 data-cn="选择连接方式">Connect your tools</h2>
 <p data-cn="先用 Docker 启动服务。要试用演示数据，请用 API Key 通过 REST 或 MCP 访问 demo 用户的 quickstart 分区。">Start with Docker. Use the generated API key to try REST or MCP in the demo user’s quickstart context.</p>
 <p data-cn="要在 Codex 里使用自己的记忆，请用 OAuth 在浏览器中授权，或在 SSH 终端使用设备码。两者都访问网页账号的 default 分区。">For your own memories in Codex, use browser OAuth or a device code over SSH. Both use your web account’s default context.</p>
-<a class="link" href="https://github.com/open-context-memory/open-context-memory#连接方式" data-cn="查看连接指南 ↗">Connection guide ↗</a>
-<a class="link" href="https://github.com/open-context-memory/open-context-memory/blob/main/schema.surql" data-cn="查看 SurrealDB 表结构 ↗">SurrealDB schema ↗</a></div>
+<a class="link" href="guide.html#connect" data-cn="查看连接指南 →">Connection guide →</a>
+<a class="link" href="architecture.html#storage" data-cn="了解存储设计 →">Storage design →</a></div>
 <div class="box"><div class="tabs">
 <button class="on">Docker</button>
 <button>REST · Key</button>
@@ -60,5 +60,6 @@ uv run python device_login.py --url "$OCM_URL" --run codex</code></pre><aside ar
 </div></section>
 </main>
 <footer>Open Context Memory <a href="https://github.com/open-context-memory/open-context-memory/issues" data-cn="反馈问题 ↗">Report an issue ↗</a></footer>
-<script src="site.js"></script>
+<script src="common.js"></script>
+<script src="site.js?v=2"></script>
 </html>

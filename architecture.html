@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Trace a memory write or query through REST, MCP, identity checks, the memory engine and SQLite or SurrealDB.">
+<title data-cn="系统架构 · Open Context Memory">System architecture · Open Context Memory</title>
+<link rel="icon" href="logo.svg">
+<link rel="stylesheet" href="site.css?v=2">
+<link rel="stylesheet" href="docs.css">
+</head>
+<body>
+<header>
+<a href="/" class="brand"><img src="logo.svg" width="33" alt="">Open Context Memory</a>
+<nav>
+<a href="guide.html" data-cn="文档">Docs</a>
+<a href="architecture.html" aria-current="page" data-cn="系统架构">Architecture</a>
+<button id="lang">中文</button>
+<a class="outline" href="https://github.com/open-context-memory/open-context-memory" data-cn="源码 ↗">Source ↗</a>
+</nav>
+</header>
+<main class="docs">
+<nav class="toc">
+  <a href="#flow" data-cn="请求流程">Request flow</a>
+  <a href="#identity" data-cn="身份与权限">Access control</a>
+  <a href="#memory" data-cn="写入与检索">Memory lifecycle</a>
+  <a href="#storage" data-cn="存储与数据表">Storage &amp; schema</a>
+  <a href="#limits" data-cn="部署边界">Deployment limits</a>
+  <a href="guide.html#connect" data-cn="连接指南 →">Connection guide →</a>
+</nav>
+<article>
+<small>OPEN CONTEXT MEMORY &nbsp; / &nbsp; ARCHITECTURE</small>
+<h1 data-cn="系统架构">System architecture</h1>
+<p data-cn="应用通过 REST 保存一条项目决策，Codex 就能通过 MCP 找回它。两个入口共享记忆引擎，使用同一用户和 Context 才能读到同一份数据。">An app can save a decision over REST and Codex can recall it over MCP. Both interfaces use the same memory engine. They share data when the user and context match.</p>
+<section id="flow">
+<h2 data-cn="一次请求如何处理">Follow a request</h2>
+<figure class="diagram">
+<div class="switches">
+  <button aria-pressed="true" data-cn="写入记忆">Write</button>
+  <button aria-pressed="false" data-cn="检索记忆">Recall</button>
+</div>
+<div class="pipeline" aria-live="polite">
+  <div class="ports">
+    <div><strong>REST</strong><code data-read="POST /query">POST /facts</code></div>
+    <div><strong>MCP</strong><code data-read="recall">remember</code></div>
+  </div>
+  <div class="join"></div>
+  <div class="stage"><strong data-cn="API Key 或 OAuth">API key or OAuth</strong><span data-cn="核对用户、Context、权限">Check user, context and permissions</span></div>
+  <div class="down"></div>
+  <div class="stage engine"><strong data-cn="共享记忆引擎">Shared memory engine</strong>
+    <span data-write data-cn="保存原文，按需提取实体与关系">Keep the source and optionally extract entities and relations</span>
+    <span data-recall hidden data-cn="根据查询和检索范围生成检索请求">Prepare a search using the query and scope filters</span>
+  </div>
+  <div class="down"></div>
+  <div class="stage"><strong data-cn="用户 × Context">User × Context</strong>
+   <span data-write data-cn="检查版本并提交分区变更">Check the revision and commit changes</span>
+   <span data-recall hidden data-cn="读取分区数据，评分并返回匹配记录">Read candidates, rank matches and return results</span>
+  </div>
+  <div class="down"></div>
+  <div class="stage storage"><strong data-cn="SQLite 或 SurrealDB">SQLite or SurrealDB</strong></div>
+</div>
+<figcaption data-cn="两种入口任选其一。REST 路径相对于 /api/v1/{context_id}，MCP 工具通过 /mcp 调用。">Choose either interface. REST paths are relative to /api/v1/{context_id}. MCP tools run through /mcp.</figcaption>
+</figure>
+</section>
+<section id="identity">
+<h2 data-cn="谁能读取这条记忆？">Who can read a memory?</h2>
+<p data-cn="服务先解析凭据，再校验 REST 路径或 MCP 请求中的 Context。用户名或 Context 任一不同，就会进入不同分区。同一分区里的 scope 和 lens 只用于筛选记录。">The service resolves the credential, then checks the context in the REST path or MCP request. Changing the user or context selects a different partition. Within a partition, scopes and lenses filter records.</p>
+<p data-cn="网页通过会话访问个人账号的 default 分区。OAuth 令牌绑定到 REST 或 MCP 资源，读、写、遗忘分别授权。需要管理凭据时使用合适权限的 API Key。">The web session opens the account’s default context. OAuth tokens are scoped to REST or MCP, with separate grants for reading, writing and forgetting. Credential management requires an API key with the appropriate permissions.</p>
+<a href="guide.html#connect" data-cn="选择连接方式 →">Choose a connection method →</a>
+</section>
+<section id="memory">
+<h2 data-cn="写入、检索与遗忘">Writing, retrieval and forgetting</h2>
+<dl>
+<dt data-cn="写入与来源">Writes and sources</dt>
+<dd data-cn="客户端决定何时调用 remember。infer=none 保留原文，preview 仅预览，full 还会尝试提取事实。聊天会保存双方发言。上传的文件进入队列，解析后的片段保留来源。">The client decides when to call remember. Use infer=none to save the original, preview for a dry run, or full to also extract facts. Chat saves both sides of a conversation. Uploaded files enter a queue that produces chunks linked to the source.</dd>
+<dt data-cn="检索与模型">Search and models</dt>
+<dd data-cn="离线检索可利用 BM25、词频余弦相似度和一跳图关系。可选接入 Ollama。配置外部向量服务时，查询和候选文本会发送给该服务。">Offline search can use BM25, term-frequency cosine similarity and one-hop graph relationships. Ollama is optional. An external embedding provider receives both queries and candidate text.</dd>
+<dt data-cn="历史与遗忘">History and forgetting</dt>
+<dd data-cn="属性可以记录有效期和替代关系。网页删除会让记录及相关派生记忆退出当前检索，原始会话和文档仍然保留。">Attributes can track validity periods and replacements. Deleting a record in the browser removes it and dependent memories from current search results. The original conversations and files remain.</dd>
+</dl>
+<a href="guide.html#browser" data-cn="查看来源与历史 →">Inspect sources and history →</a>
+</section>
+<section id="storage">
+<h2 data-cn="存储与数据表">Storage and schema</h2>
+<p data-cn="默认使用 SQLite。配置 SURREALDB_URL 后，账号、授权和记忆统一使用 SurrealDB。切换配置不会自动迁移数据。浏览器密钥的解密文件需要单独备份。">SQLite is the default. Setting SURREALDB_URL moves account, authorization and memory operations to SurrealDB. Changing the setting does not migrate existing data. Back up the web key decryption file separately.</p>
+<h3 data-cn="SurrealDB 4.x 数据结构">SurrealDB 4.x data model</h3>
+<dl>
+<dt><code>iam_*</code></dt>
+<dd data-cn="账号、会话、密钥、权限和 OAuth 授权记录。iam_meta 的版本号用于检测并发修改。">Accounts, sessions, keys, permissions and OAuth grants. The revision in iam_meta detects concurrent changes.</dd>
+<dt><code>memory_partition</code></dt>
+<dd data-cn="每个用户和 Context 对应一份带版本号的 JSON 快照。payload 使用 Base64 编码，数据未加密。">A versioned JSON snapshot per user and context. The payload uses Base64 encoding and is unencrypted.</dd>
+<dt><code>memory_entity · memory_attribute · memory_relation</code></dt>
+<dd data-cn="提交快照时同步生成实体、属性和关系，供图查询使用。直接修改这些表会在下次重建时被覆盖。">Entities, attributes and relations are projected in the same transaction for graph queries. The next rebuild overwrites direct edits to these tables.</dd>
+</dl>
+<a href="https://github.com/open-context-memory/open-context-memory/blob/main/schema.surql" data-cn="查看建表源码 ↗">View schema source ↗</a>
+</section>
+<section id="limits">
+<h2 data-cn="部署边界">Deployment limits</h2>
+<p data-cn="服务适合小规模、单副本部署。检索评分在 Python 中执行，单条变更可能重写整个分区并重建图数据。并发写入遇到 HTTP 409 时，先重新读取，再决定是否重试。">The service suits small, single-instance deployments. Python scores search results. One change can rewrite a whole partition and rebuild its graph. On HTTP 409 from a concurrent write, read the latest state before retrying.</p>
+<p data-cn="本项目独立实现 Agent Memory 接口，尚未获得官方兼容认证。">Open Context Memory implements the Agent Memory interfaces independently. It has no official compatibility certification.</p>
+<a href="guide.html#deploy" data-cn="查看部署指南 →">Read the deployment guide →</a>
+</section>
+</article>
+</main>
+<script defer src="architecture.js"></script>
+<footer><a href="/">Open Context Memory</a><a href="https://github.com/open-context-memory/open-context-memory/issues" data-cn="反馈问题 ↗">Report an issue ↗</a></footer>
+<script src="common.js"></script>
+</body>
+</html>

@@ -1,5 +1,3 @@
-const $=s=>document.querySelector(s), all=s=>document.querySelectorAll(s)
-let cn=navigator.language.startsWith('zh')
 const notes=[
  ['Requires Git and Docker Compose v2. Look for “Recall OK” and open http://127.0.0.1:18120/ to register a web account.',
   '需要 Git 和 Docker Compose v2。看到「Recall OK」即验证成功。需要网页账号时，打开 http://127.0.0.1:18120/ 注册。'],
@@ -18,25 +16,10 @@ function show(i){
  all('.tabs button:not(#copy)').forEach((b,j)=>{b.classList.toggle('on',i===j);b.setAttribute('aria-pressed',i===j)})
  $('aside').textContent=notes[i][+cn]
 }
-function translate(){
- document.documentElement.lang=cn?'zh':'en'
- all('[data-cn]').forEach(n=>{
-   n.dataset.en??=n.textContent
-   const value=cn?n.dataset.cn:n.dataset.en
-   n.innerHTML=value.replace('|','<br><span>')+(value.includes('|')?'</span>':'')
- })
- $('#lang').textContent=cn?'EN':'中文'
- show([...all('code')].findIndex(c=>!c.hidden))
-}
-translate()
-$('#lang').onclick=()=>{cn=!cn;translate()}
+document.addEventListener('ocm-language', () => show([...all('code')].findIndex(c=>!c.hidden)))
+show(0)
 all('.tabs button:not(#copy)').forEach((b,i)=>b.onclick=()=>show(i))
-$('#copy').onclick=async()=>{
- const code=$('code:not([hidden])')
- try{await navigator.clipboard.writeText(code.textContent);$('#copy').textContent=cn?'已复制':'Copied'}
- catch{getSelection().selectAllChildren(code);$('#copy').textContent=cn?'手动复制':'Select'}
- setTimeout(()=>$('#copy').textContent=cn?'复制':'Copy',1600)
-}
+copyExample($('#copy'), () => $('code:not([hidden])'))
 const c=$('canvas').getContext('2d')
 c.translate(600,515)
 const glow=c.createRadialGradient(0,0,30,0,0,506)

@@ -1,4 +1,24 @@
-<!-- HEADER -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Set up self-hosted memory with Docker. Connect over REST or MCP with API keys, browser OAuth or a device code.">
+<title data-cn="部署与连接指南 · Open Context Memory">Setup and connections · Open Context Memory</title>
+<link rel="icon" href="logo.svg">
+<link rel="stylesheet" href="site.css?v=2">
+<link rel="stylesheet" href="docs.css">
+</head>
+<body>
+<header>
+<a href="/" class="brand"><img src="logo.svg" width="33" alt="">Open Context Memory</a>
+<nav>
+<a href="guide.html" aria-current="page" data-cn="文档">Docs</a>
+<a href="architecture.html" data-cn="系统架构">Architecture</a>
+<button id="lang">中文</button>
+<a class="outline" href="https://github.com/open-context-memory/open-context-memory" data-cn="源码 ↗">Source ↗</a>
+</nav>
+</header>
 <main class="docs">
 <nav class="toc">
   <a href="#start" data-cn="快速部署">Quickstart</a>
@@ -10,8 +30,10 @@
   <a href="#browser" data-cn="浏览个人记忆">Browse memories</a>
   <a href="#ollama" data-cn="本地运行 Ollama">Local Ollama</a>
   <a href="#deploy" data-cn="HTTPS 与授权管理">HTTPS and access</a>
+  <a href="architecture.html" data-cn="系统架构 →">Architecture →</a>
 </nav>
 <article>
+<small>OPEN CONTEXT MEMORY &nbsp; / &nbsp; GUIDE</small>
 <h1 data-cn="部署与连接指南">Setup and connections</h1>
 <p lang="en">Run Open Context Memory on your own server, then connect Codex, an MCP client or a script. Already running? <a href="#connect">Choose a connection</a>.</p>
 <p lang="zh">在自己的服务器上启动 Open Context Memory，再接入 Codex、其他 MCP 客户端或脚本。已有服务？直接<a href="#connect">选择连接方式</a>。</p>
@@ -79,6 +101,10 @@ uv run python device_login.py --url "$OCM_URL" --run codex</code></pre>
 curl -fsS "$SURREAL_MEMORY_URL/api/v1/$SURREAL_MEMORY_CONTEXT_ID/query" \
   -H "Authorization: Bearer $SURREAL_MEMORY_API_KEY" \
   --json '{"query":"Kingfisher","mode":"bm25"}'</code></pre>
+<p data-cn="要写入自己的测试记录，可以在同一终端执行以下命令。将上一条查询中的 Kingfisher 换成 SQLite，再次检索即可验证。">To write a test note, run this in the same shell. Repeat the query above with SQLite in place of Kingfisher to verify the result.</p>
+<pre><code>curl -fsS "$SURREAL_MEMORY_URL/api/v1/$SURREAL_MEMORY_CONTEXT_ID/facts" \
+  -H "Authorization: Bearer $SURREAL_MEMORY_API_KEY" \
+  --json '{"text":"We chose SQLite for offline search.","infer":"none"}'</code></pre>
 </section>
 
 <section id="mcp">
@@ -129,6 +155,9 @@ MEMORY_EMBED_MODEL=bge-m3</code></pre>
 MEMORY_SECURE_COOKIE=1</code></pre>
 <p lang="en">Forward all paths, including <code>/.well-known/</code>, preserve <code>Authorization</code> and allow POST and streaming on <code>/mcp</code>. Public access also opens registration. Rate-limit registration, device code requests and code verification.</p>
 <p lang="zh">代理应转发所有路径，包括 <code>/.well-known/</code>，保留 <code>Authorization</code>，允许 <code>/mcp</code> 的 POST 请求和事件流。公开服务也会开放注册，请对注册、申请设备码和验证短码限流。</p>
+<h3 data-cn="为脚本签发独立密钥">Issue a dedicated key for a script</h3>
+<p data-cn="以下命令为 alice 的 project 分区创建只读密钥，名称为 reports。把它保存在密钥管理器中，首次签发后无法再次查看明文。需要写入时使用 writer，另取一个密钥名称。">Create a read-only key named reports for the user alice in the project context. Store the key in a secret manager when it appears. You can only view it once. For write access, use the writer role and a different key name.</p>
+<pre><code>docker compose exec -T memory python auth.py create alice project reports --role reader</code></pre>
 <h3 data-cn="为应用接入 OAuth">Add OAuth to an app</h3>
 <p lang="en">Discover endpoints at <code>/.well-known/oauth-authorization-server</code>. Register a public client at <code>POST /oauth/register</code> and use the authorization code flow with S256 PKCE. Set the same <code>resource</code> for authorization, exchange and refresh. Use the full public URL ending in <code>/api/v1</code> for REST or <code>/mcp</code> for MCP. Tokens are specific to one resource. Device codes only work with MCP.</p>
 <p lang="zh">通过 <code>/.well-known/oauth-authorization-server</code> 发现端点，向 <code>POST /oauth/register</code> 注册公共客户端，使用 S256 PKCE 授权码流程。授权、换码和刷新时保持 <code>resource</code> 一致。REST 使用公网地址加 <code>/api/v1</code>，MCP 使用公网地址加 <code>/mcp</code>。令牌不能跨资源使用，设备码仅支持 MCP。</p>
@@ -136,6 +165,11 @@ MEMORY_SECURE_COOKIE=1</code></pre>
 <p lang="en">In Authorized apps (已授权应用), reduce permissions or revoke a grant to invalidate its access and refresh tokens. Expanding permissions requires new consent. Independent API keys remain valid. Rotate a key under API keys (API 密钥) to invalidate the old one.</p>
 <p lang="zh">在「已授权应用」中收窄权限，或撤销授权使对应的访问令牌和刷新令牌失效。增加权限需要重新授权。独立 API Key 不受影响。如需停用旧密钥，请在「API 密钥」中轮换。</p>
 </section>
+<p lang="en">For database options and backup requirements, see <a href="architecture.html#storage">storage and schema</a>.</p>
+<p lang="zh">数据库选型和备份要求见<a href="architecture.html#storage">存储与数据表</a>。</p>
 </article>
 </main>
-<!-- FOOTER -->
+<footer><a href="/">Open Context Memory</a><a href="https://github.com/open-context-memory/open-context-memory/issues" data-cn="反馈问题 ↗">Report an issue ↗</a></footer>
+<script src="common.js"></script>
+</body>
+</html>
