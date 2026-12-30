@@ -40,7 +40,7 @@
 </section>
 <section id="start" class="home-start">
 <div><small>01 &nbsp; / &nbsp; QUICKSTART</small><h2 data-cn="选择连接方式">Connect your tools</h2>
-<p data-cn="用 Docker 和 curl 直接启动。优先从 GHCR 拉取，无法访问时自动从 GitHub Releases 下载。数据保存在本地卷中。">Use Docker and curl to start a prebuilt image from GHCR or, if unavailable, GitHub Releases. Your data stays in a local volume.</p>
+<p data-cn="只需安装 Docker。运行这条命令即可拉取公开镜像并启动服务，数据保存在本地卷中。">With Docker installed, run one command to pull the public image and start the service. Your data stays in a local volume.</p>
 <p lang="en">Open <a class="link" href="http://127.0.0.1:18120/">your local service</a> to register, then connect Codex with OAuth. For the API key examples, <a class="link" href="guide.html#demo">create demo credentials</a> first.</p>
 <p lang="zh">打开<a class="link" href="http://127.0.0.1:18120/">本地服务</a>注册账号，即可用 OAuth 接入 Codex。要试用 API Key 示例，请先<a class="link" href="guide.html#demo">生成演示凭据</a>。</p>
 <a class="link" href="guide.html#connect" data-cn="查看连接指南 →">Connection guide →</a>
@@ -53,13 +53,11 @@
 <button data-cn="设备码">Device code</button>
 <button id="copy" data-cn="复制">Copy</button>
 </div>
-<pre><code>image=ghcr.io/open-context-memory/open-context-memory:latest
-release=https://github.com/open-context-memory/open-context-memory/releases/download/container-main
-docker pull "$image" 2&gt;/dev/null || \
-  curl -fsSL "$release/ocm-linux-$(docker version --format '{{.Server.Arch}}').tar.gz" | docker load &amp;&amp;
-docker run -d --name open-context-memory --restart unless-stopped \
-  -p 127.0.0.1:18120:8080 -v open-context-data:/data \
-  "$image"</code><code hidden>. ./.quickstart.env
+<pre><code>docker run -d --name open-context-memory \
+  --restart unless-stopped \
+  -p 127.0.0.1:18120:8080 \
+  -v open-context-data:/data \
+  ghcr.io/open-context-memory/open-context-memory:latest</code><code hidden>. ./.quickstart.env
 curl -fsS "$SURREAL_MEMORY_URL/api/v1/$SURREAL_MEMORY_CONTEXT_ID/query" \
   -H "Authorization: Bearer $SURREAL_MEMORY_API_KEY" \
   --json '{"query":"Kingfisher"}'</code><code hidden>{

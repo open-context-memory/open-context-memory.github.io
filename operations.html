@@ -49,8 +49,8 @@ SURREALDB_NS=memory
 SURREALDB_DB=memory
 SURREALDB_USER=your_database_user
 SURREALDB_PASS=your_database_password</code></pre>
-<p lang="en">For an empty installation, run <code>docker compose up -d --pull never --wait memory</code>. Already have SQLite data? <a href="#migration">Migrate first</a>. Setting the URL switches accounts and memory to the new database without copying existing records.</p>
-<p lang="zh">空库首次启动用 <code>docker compose up -d --pull never --wait memory</code>。已有 SQLite 数据时请<a href="#migration">先迁移</a>。指定数据库地址会切换账号与记忆的存储位置，旧数据不会自动复制。</p>
+<p lang="en">For an empty installation, run <code>docker compose up -d --wait memory</code>. Already have SQLite data? <a href="#migration">Migrate first</a>. Setting the URL switches accounts and memory to the new database without copying existing records.</p>
+<p lang="zh">空库首次启动用 <code>docker compose up -d --wait memory</code>。已有 SQLite 数据时请<a href="#migration">先迁移</a>。指定数据库地址会切换账号与记忆的存储位置，旧数据不会自动复制。</p>
 </section>
 
 <section id="backup">

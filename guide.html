@@ -47,15 +47,12 @@
 
 <section id="start">
 <h2 data-cn="快速部署">Quickstart</h2>
-<p data-cn="在装有 Docker 和 curl 的 macOS 或 Linux 终端中运行。GitHub Actions 为 Linux AMD64 和 ARM64 构建镜像。默认使用 SQLite 和离线检索，无需安装 Git 或 Python。">Use a macOS or Linux shell with Docker and curl. GitHub Actions builds the image for Linux AMD64 and ARM64. SQLite and offline search work out of the box. No Git or Python installation is required.</p>
-<pre><code>image=ghcr.io/open-context-memory/open-context-memory:latest
-release=https://github.com/open-context-memory/open-context-memory/releases/download/container-main
-docker pull "$image" 2&gt;/dev/null || \
-  curl -fsSL "$release/ocm-linux-$(docker version --format '{{.Server.Arch}}').tar.gz" | docker load &amp;&amp;
-docker run -d --name open-context-memory --restart unless-stopped \
-  -p 127.0.0.1:18120:8080 -v open-context-data:/data \
-  "$image"</code></pre>
-<p data-cn="优先从 GHCR 拉取。若无法访问，命令会根据 Docker 服务器架构从 GitHub Releases 下载并导入同一镜像。">The command tries GHCR first. If unavailable, it loads the same image from GitHub Releases for your Docker server’s architecture.</p>
+<p data-cn="只需安装 Docker。首次启动会自动拉取适合本机的公开镜像（Linux AMD64 或 ARM64），无需登录 GitHub。默认使用 SQLite 和离线检索。">Install Docker and run the command below. Docker pulls the public image for Linux AMD64 or ARM64 without a GitHub login. SQLite and offline search work out of the box.</p>
+<pre><code>docker run -d --name open-context-memory \
+  --restart unless-stopped \
+  -p 127.0.0.1:18120:8080 \
+  -v open-context-data:/data \
+  ghcr.io/open-context-memory/open-context-memory:latest</code></pre>
 <p lang="en">Open <a href="http://127.0.0.1:18120/">http://127.0.0.1:18120/</a> and register. For personal memories, go straight to <a href="#oauth">Codex OAuth</a>. The service listens on localhost and keeps data in the <code>open-context-data</code> volume.</p>
 <p lang="zh">打开 <a href="http://127.0.0.1:18120/">http://127.0.0.1:18120/</a> 注册账号。使用个人记忆时可直接<a href="#oauth">授权 Codex</a>。服务只监听本机，数据保存在 <code>open-context-data</code> 卷中。</p>
 <p lang="en">Run <code>docker stop open-context-memory</code> to stop the service and <code>docker start open-context-memory</code> to restart it. For custom settings, choose <a href="#compose">Compose</a> instead.</p>
@@ -72,16 +69,12 @@ docker run -d --name open-context-memory --restart unless-stopped \
 
 <section id="compose">
 <h2 data-cn="使用预构建镜像的 Compose 部署">Compose with a prebuilt image</h2>
-<p lang="en">Choose this option for custom models, ports or HTTPS. Run in an empty directory to download the image and Compose file. This uses a separate volume from Docker run. Both examples reserve port 18120, so run only one at a time.</p>
-<p lang="zh">如需配置模型、端口或 HTTPS，在空目录中下载镜像和 Compose 文件。此方案与上面的 Docker run 使用独立数据卷，两者都占用 18120 端口，任选其一。</p>
-<pre><code>image=ghcr.io/open-context-memory/open-context-memory:latest
-release=https://github.com/open-context-memory/open-context-memory/releases/download/container-main
-docker pull "$image" 2&gt;/dev/null || \
-  curl -fsSL "$release/ocm-linux-$(docker version --format '{{.Server.Arch}}').tar.gz" | docker load &amp;&amp;
-curl -fsSLO https://raw.githubusercontent.com/open-context-memory/open-context-memory/main/docker-compose.yml &amp;&amp;
-docker compose up -d --pull never --wait</code></pre>
-<p lang="en">For the optional demo, replace <code>docker exec open-context-memory</code> with <code>docker compose exec -T memory</code>. To upgrade, <a href="operations.html#backup">back up your data</a>, then repeat the image download and run <code>docker compose up -d --pull never --wait</code>.</p>
-<p lang="zh">生成演示凭据时，把 <code>docker exec open-context-memory</code> 换成 <code>docker compose exec -T memory</code>。升级前先<a href="operations.html#backup">备份数据</a>，重新获取镜像后使用 <code>docker compose up -d --pull never --wait</code> 更新。</p>
+<p lang="en">Choose this option for custom models, ports or HTTPS. Download the Compose file in an empty directory and start the service. This uses a separate volume from Docker run. Both examples reserve port 18120, so run only one at a time.</p>
+<p lang="zh">如需配置模型、端口或 HTTPS，在空目录中下载 Compose 文件并启动服务。此方案与上面的 Docker run 使用独立数据卷，两者都占用 18120 端口，任选其一。</p>
+<pre><code>curl -fsSLO https://raw.githubusercontent.com/open-context-memory/open-context-memory/main/docker-compose.yml &amp;&amp;
+docker compose up -d --wait</code></pre>
+<p lang="en">For the optional demo, replace <code>docker exec open-context-memory</code> with <code>docker compose exec -T memory</code>. To upgrade, <a href="operations.html#backup">back up your data</a>, then run <code>docker compose pull &amp;&amp; docker compose up -d --wait</code>.</p>
+<p lang="zh">生成演示凭据时，把 <code>docker exec open-context-memory</code> 换成 <code>docker compose exec -T memory</code>。升级前先<a href="operations.html#backup">备份数据</a>，再运行 <code>docker compose pull &amp;&amp; docker compose up -d --wait</code> 更新。</p>
 <details><summary data-cn="开发者选项：从源码构建">Developer option · build from source</summary>
 <p data-cn="源码仓库的 Compose 覆盖文件启用本地构建。脚本会自动创建演示凭据并验证检索。">The Compose override in a source checkout enables local builds. The script also sets up demo credentials and verifies recall.</p>
 <pre><code>git clone https://github.com/open-context-memory/open-context-memory.git
