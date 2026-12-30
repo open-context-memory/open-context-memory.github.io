@@ -114,3 +114,6 @@ header nav a[aria-current]{color:#dfceff;text-decoration:underline;text-decorati
  #library{grid-template-columns:100%;gap:16px;padding:42px 0}
  .grid{gap:14px}
 }
+
+html[lang=en] .home-start [lang=zh],html[lang=zh] .home-start [lang=en]{display:none}
+.home-start p .link{display:inline;margin:0 3px;text-decoration:underline;text-underline-offset:3px}

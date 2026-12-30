@@ -27,6 +27,8 @@
 <main class="docs">
 <nav class="toc">
   <a href="#start" data-cn="快速部署">Quickstart</a>
+  <a href="#demo" data-cn="演示凭据">Demo credentials</a>
+  <a href="#compose">Docker Compose</a>
   <a href="#connect" data-cn="选择连接方式">Choose a connection</a>
   <a href="#oauth" data-cn="浏览器 OAuth 授权">Browser OAuth</a>
   <a href="#device" data-cn="OAuth 设备码">OAuth device code</a>
@@ -45,14 +47,47 @@
 
 <section id="start">
 <h2 data-cn="快速部署">Quickstart</h2>
-<p data-cn="安装 Git 和支持 --wait 的 Docker Compose v2。默认使用 SQLite 和离线检索，无需配置模型。">Install Git and Docker Compose v2 with support for --wait. The default setup uses SQLite and offline search. No model is required.</p>
+<p data-cn="在装有 Docker 和 curl 的 macOS 或 Linux 终端中运行。GitHub Actions 为 Linux AMD64 和 ARM64 构建镜像。默认使用 SQLite 和离线检索，无需安装 Git 或 Python。">Use a macOS or Linux shell with Docker and curl. GitHub Actions builds the image for Linux AMD64 and ARM64. SQLite and offline search work out of the box. No Git or Python installation is required.</p>
+<pre><code>image=ghcr.io/open-context-memory/open-context-memory:latest
+release=https://github.com/open-context-memory/open-context-memory/releases/download/container-main
+docker pull "$image" 2&gt;/dev/null || \
+  curl -fsSL "$release/ocm-linux-$(docker version --format '{{.Server.Arch}}').tar.gz" | docker load &amp;&amp;
+docker run -d --name open-context-memory --restart unless-stopped \
+  -p 127.0.0.1:18120:8080 -v open-context-data:/data \
+  "$image"</code></pre>
+<p data-cn="优先从 GHCR 拉取。若无法访问，命令会根据 Docker 服务器架构从 GitHub Releases 下载并导入同一镜像。">The command tries GHCR first. If unavailable, it loads the same image from GitHub Releases for your Docker server’s architecture.</p>
+<p lang="en">Open <a href="http://127.0.0.1:18120/">http://127.0.0.1:18120/</a> and register. For personal memories, go straight to <a href="#oauth">Codex OAuth</a>. The service listens on localhost and keeps data in the <code>open-context-data</code> volume.</p>
+<p lang="zh">打开 <a href="http://127.0.0.1:18120/">http://127.0.0.1:18120/</a> 注册账号。使用个人记忆时可直接<a href="#oauth">授权 Codex</a>。服务只监听本机，数据保存在 <code>open-context-data</code> 卷中。</p>
+<p lang="en">Run <code>docker stop open-context-memory</code> to stop the service and <code>docker start open-context-memory</code> to restart it. For custom settings, choose <a href="#compose">Compose</a> instead.</p>
+<p lang="zh">用 <code>docker stop open-context-memory</code> 停止服务，再次启动用 <code>docker start open-context-memory</code>。需要自定义配置时可改用 <a href="#compose">Compose</a>。</p>
+</section>
+
+<section id="demo">
+<h2 data-cn="可选的演示凭据">Optional demo credentials</h2>
+<p data-cn="只在试用下方的 REST 或 MCP 密钥示例时执行。启动服务后，在新的私有目录中用 macOS 或 Linux 终端运行一次。">Only needed for the REST and MCP key examples below. Once the service is running, use a macOS or Linux shell to run this once in a fresh private directory.</p>
+<pre><code>(umask 077; set -C; docker exec open-context-memory python demo.py &gt; .quickstart.env)</code></pre>
+<p lang="en">Look for <code>Recall OK</code>. The helper saved and retrieved a Kingfisher note. Keep <code>.quickstart.env</code> private. If the service was not ready, move the file aside after confirming it is empty and retry. Load it in the same terminal with <code>. ./.quickstart.env</code> before launching an MCP client.</p>
+<p lang="zh">看到 <code>Recall OK</code> 表示 Kingfisher 记忆已写入并检索成功。请勿分享 <code>.quickstart.env</code>。若服务还未就绪，确认文件为空后移走它再重试。启动 MCP 客户端前，在同一终端运行 <code>. ./.quickstart.env</code> 加载凭据。</p>
+</section>
+
+<section id="compose">
+<h2 data-cn="使用预构建镜像的 Compose 部署">Compose with a prebuilt image</h2>
+<p lang="en">Choose this option for custom models, ports or HTTPS. Run in an empty directory to download the image and Compose file. This uses a separate volume from Docker run. Both examples reserve port 18120, so run only one at a time.</p>
+<p lang="zh">如需配置模型、端口或 HTTPS，在空目录中下载镜像和 Compose 文件。此方案与上面的 Docker run 使用独立数据卷，两者都占用 18120 端口，任选其一。</p>
+<pre><code>image=ghcr.io/open-context-memory/open-context-memory:latest
+release=https://github.com/open-context-memory/open-context-memory/releases/download/container-main
+docker pull "$image" 2&gt;/dev/null || \
+  curl -fsSL "$release/ocm-linux-$(docker version --format '{{.Server.Arch}}').tar.gz" | docker load &amp;&amp;
+curl -fsSLO https://raw.githubusercontent.com/open-context-memory/open-context-memory/main/docker-compose.yml &amp;&amp;
+docker compose up -d --pull never --wait</code></pre>
+<p lang="en">For the optional demo, replace <code>docker exec open-context-memory</code> with <code>docker compose exec -T memory</code>. To upgrade, <a href="operations.html#backup">back up your data</a>, then repeat the image download and run <code>docker compose up -d --pull never --wait</code>.</p>
+<p lang="zh">生成演示凭据时，把 <code>docker exec open-context-memory</code> 换成 <code>docker compose exec -T memory</code>。升级前先<a href="operations.html#backup">备份数据</a>，重新获取镜像后使用 <code>docker compose up -d --pull never --wait</code> 更新。</p>
+<details><summary data-cn="开发者选项：从源码构建">Developer option · build from source</summary>
+<p data-cn="源码仓库的 Compose 覆盖文件启用本地构建。脚本会自动创建演示凭据并验证检索。">The Compose override in a source checkout enables local builds. The script also sets up demo credentials and verifies recall.</p>
 <pre><code>git clone https://github.com/open-context-memory/open-context-memory.git
 cd open-context-memory
 ./quickstart.sh</code></pre>
-<p lang="en">Look for <code>Recall OK: The launch codename is Kingfisher.</code> The script saved a demo note, retrieved it and stored the demo credentials in <code>.quickstart.env</code>. Keep this file private.</p>
-<p lang="zh">看到 <code>Recall OK: The launch codename is Kingfisher.</code> 表示演示记忆已写入并检索成功。脚本把演示凭据保存在 <code>.quickstart.env</code>，请勿分享此文件。</p>
-<p lang="en">To skip demo data, replace the last command with <code>docker compose up -d --build --wait memory</code>. Stop with <code>docker compose down</code> and restart with <code>docker compose up -d --wait</code>. Keep the data volume.</p>
-<p lang="zh">只用个人账号时，可将最后一条命令换成 <code>docker compose up -d --build --wait memory</code>，跳过演示数据。停服用 <code>docker compose down</code>，再次启动用 <code>docker compose up -d --wait</code>。请保留数据卷。</p>
+</details>
 </section>
 
 <section id="connect">
@@ -89,19 +124,19 @@ cd open-context-memory
 
 <section id="device">
 <h2 data-cn="用 OAuth 设备码登录终端">Use an OAuth device code over SSH</h2>
-<p lang="en">Install uv and the Codex CLI. In the project directory, replace the example URL with an <a href="#deploy">HTTPS address</a> both devices can reach. Register the MCP server once, then rerun just the last command for each login in the same shell.</p>
-<p lang="zh">安装 uv 和 Codex CLI，在项目目录把示例网址换成两台设备都能访问的 <a href="#deploy">HTTPS 地址</a>。添加 MCP 服务只需一次，之后在同一终端重新登录只需运行最后一条命令。</p>
+<p lang="en">Install uv and the Codex CLI. Get the helper with <code>docker cp open-context-memory:/app/device_login.py .</code> or <code>docker compose cp memory:/app/device_login.py .</code>. Replace the example URL with an <a href="#deploy">HTTPS address</a> both devices can reach. Register the MCP server once, then rerun just the last command for each login in the same shell.</p>
+<p lang="zh">安装 uv 和 Codex CLI，先用 <code>docker cp open-context-memory:/app/device_login.py .</code> 或 <code>docker compose cp memory:/app/device_login.py .</code> 取得助手。把示例网址换成两台设备都能访问的 <a href="#deploy">HTTPS 地址</a>。添加 MCP 服务只需一次，之后在同一终端重新登录只需运行最后一条命令。</p>
 <pre><code>OCM_URL=https://memory.example.org
 codex mcp add memory-device --url "$OCM_URL/mcp" \
   --bearer-token-env-var OCM_MCP_TOKEN
-uv run python device_login.py --url "$OCM_URL" --run codex</code></pre>
+uv run --with httpx python device_login.py --url "$OCM_URL" --run codex</code></pre>
 <p lang="en">Open the displayed <code>/device</code> URL on your phone, sign in and enter your terminal’s eight-character code within ten minutes. Check the app, code, resource and permissions. Approval launches Codex automatically. The helper passes a token valid for up to one hour. No separate <code>codex mcp login</code> is needed.</p>
 <p lang="zh">用手机打开终端显示的 <code>/device</code> 网址，登录后在十分钟内输入自己终端的 8 位短码。核对应用、短码、资源与权限。批准后助手会自动启动 Codex，令牌最长有效一小时，无需再运行 <code>codex mcp login</code>。</p>
 </section>
 
 <section id="rest">
 <h2 data-cn="用 API Key 查询 REST">Query REST with an API key</h2>
-<p data-cn="在项目目录加载演示凭据，检索启动脚本写入的记忆。返回结果的 hits 中应包含 Kingfisher。">From the project directory, load the demo credentials and search for the note created during setup. Look for Kingfisher in the returned hits.</p>
+<p data-cn="在保存演示凭据的目录执行，检索示例记忆。返回结果的 hits 中应包含 Kingfisher。">From the demo credentials directory, load the key and search for the note created during setup. Look for Kingfisher in the returned hits.</p>
 <pre><code>. ./.quickstart.env
 curl -fsS "$SURREAL_MEMORY_URL/api/v1/$SURREAL_MEMORY_CONTEXT_ID/query" \
   -H "Authorization: Bearer $SURREAL_MEMORY_API_KEY" \
@@ -114,7 +149,7 @@ curl -fsS "$SURREAL_MEMORY_URL/api/v1/$SURREAL_MEMORY_CONTEXT_ID/query" \
 
 <section id="mcp">
 <h2 data-cn="用 API Key 连接 MCP">Connect MCP with an API key</h2>
-<p data-cn="在项目目录用演示密钥添加服务，无需 OAuth 登录。每次启动 Codex 前都要加载凭据，添加服务只需一次。">In the project directory, add the server with the demo key. This skips OAuth. Add the server once and load the credentials before each Codex session.</p>
+<p data-cn="在演示凭据目录用密钥添加服务，无需 OAuth 登录。每次启动 Codex 前都要加载凭据，添加服务只需一次。">In the demo credentials directory, add the server with the demo key. This skips OAuth. Add the server once and load the credentials before each Codex session.</p>
 <pre><code>. ./.quickstart.env
 codex mcp add memory-demo --url "$SURREAL_MEMORY_URL/mcp" \
   --bearer-token-env-var SURREAL_MEMORY_API_KEY
@@ -149,14 +184,14 @@ codex</code></pre>
 MEMORY_MODEL_URL=http://host.docker.internal:11434/v1
 MEMORY_MODEL=qwen3.5:2b
 MEMORY_EMBED_MODEL=bge-m3</code></pre>
-<p lang="en">Apply changes with <code>docker compose up -d --wait memory</code>. If the service runs directly on the host, export the settings with <code>127.0.0.1</code> in place of <code>host.docker.internal</code> before starting it.</p>
-<p lang="zh">运行 <code>docker compose up -d --wait memory</code> 应用配置。如果服务直接运行在宿主机上，把 <code>host.docker.internal</code> 换成 <code>127.0.0.1</code>，启动前导出这些环境变量。</p>
+<p lang="en">Apply changes with <code>docker compose up -d --pull never --wait memory</code>. If the service runs directly on the host, export the settings with <code>127.0.0.1</code> in place of <code>host.docker.internal</code> before starting it.</p>
+<p lang="zh">运行 <code>docker compose up -d --pull never --wait memory</code> 应用配置。如果服务直接运行在宿主机上，把 <code>host.docker.internal</code> 换成 <code>127.0.0.1</code>，启动前导出这些环境变量。</p>
 </section>
 
 <section id="deploy">
 <h2 data-cn="HTTPS 与授权管理">HTTPS and access management</h2>
-<p lang="en">For remote access, use an HTTPS reverse proxy. In <code>.env</code>, set your public origin without a path and enable secure cookies. Apply the changes with <code>docker compose up -d --wait memory</code>.</p>
-<p lang="zh">远程访问时请使用 HTTPS 反向代理。在 <code>.env</code> 中填写不带路径的实际公网地址并启用安全 Cookie，然后运行 <code>docker compose up -d --wait memory</code>。</p>
+<p lang="en">For remote access, use an HTTPS reverse proxy. In <code>.env</code>, set your public origin without a path and enable secure cookies. Apply the changes with <code>docker compose up -d --pull never --wait memory</code>.</p>
+<p lang="zh">远程访问时请使用 HTTPS 反向代理。在 <code>.env</code> 中填写不带路径的实际公网地址并启用安全 Cookie，然后运行 <code>docker compose up -d --pull never --wait memory</code>。</p>
 <pre><code>OCM_PUBLIC_URL=https://memory.example.org
 MEMORY_SECURE_COOKIE=1</code></pre>
 <p lang="en">Forward all paths, including <code>/.well-known/</code>, preserve <code>Authorization</code> and allow POST and streaming on <code>/mcp</code>. Public access also opens registration. Rate-limit registration, device code requests and code verification.</p>

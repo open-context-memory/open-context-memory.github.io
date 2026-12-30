@@ -35,8 +35,8 @@
 <article>
 <small>OPEN CONTEXT MEMORY &nbsp; / &nbsp; OPERATIONS</small>
 <h1 data-cn="自托管运维">Self-hosting operations</h1>
-<p lang="en">These commands assume the <a href="guide.html#start">Docker Compose quickstart</a>. Run them in the project directory, using the same Compose project and data volume as the running service.</p>
-<p lang="zh">以下命令适用于通过 <a href="guide.html#start">Docker Compose 快速部署</a>的服务。请在项目目录中执行，沿用原来的 Compose 项目和数据卷。</p>
+<p lang="en">These commands assume the <a href="guide.html#compose">Docker Compose quickstart</a>. Run them in the project directory, using the same Compose project and data volume as the running service.</p>
+<p lang="zh">以下命令适用于通过 <a href="guide.html#compose">Docker Compose 快速部署</a>的服务。请在项目目录中执行，沿用原来的 Compose 项目和数据卷。</p>
 
 <section id="storage">
 <h2 data-cn="选择存储">Choose storage</h2>
@@ -49,8 +49,8 @@ SURREALDB_NS=memory
 SURREALDB_DB=memory
 SURREALDB_USER=your_database_user
 SURREALDB_PASS=your_database_password</code></pre>
-<p lang="en">For an empty installation, run <code>docker compose up -d --build --wait memory</code>. Already have SQLite data? <a href="#migration">Migrate first</a>. Setting the URL switches accounts and memory to the new database without copying existing records.</p>
-<p lang="zh">空库首次启动用 <code>docker compose up -d --build --wait memory</code>。已有 SQLite 数据时请<a href="#migration">先迁移</a>。指定数据库地址会切换账号与记忆的存储位置，旧数据不会自动复制。</p>
+<p lang="en">For an empty installation, run <code>docker compose up -d --pull never --wait memory</code>. Already have SQLite data? <a href="#migration">Migrate first</a>. Setting the URL switches accounts and memory to the new database without copying existing records.</p>
+<p lang="zh">空库首次启动用 <code>docker compose up -d --pull never --wait memory</code>。已有 SQLite 数据时请<a href="#migration">先迁移</a>。指定数据库地址会切换账号与记忆的存储位置，旧数据不会自动复制。</p>
 </section>
 
 <section id="backup">
@@ -61,8 +61,8 @@ SURREALDB_PASS=your_database_password</code></pre>
 backup=$(mktemp -d "$HOME/ocm-backup.XXXXXXXX") &amp;&amp;
 docker compose cp memory:/data/. "$backup/" &amp;&amp;
 ls -la "$backup"</code></pre>
-<p lang="en">With SurrealDB, also take a database backup during the same pause. Keep the matching key file and service settings protected. Resume with <code>docker compose up -d --wait memory</code> unless you are migrating.</p>
-<p lang="zh">使用 SurrealDB 时，同一停写窗口内还要单独备份外部数据库。妥善保管配套密钥和服务配置。如不继续迁移，用 <code>docker compose up -d --wait memory</code> 恢复服务。</p>
+<p lang="en">With SurrealDB, also take a database backup during the same pause. Keep the matching key file and service settings protected. Resume with <code>docker compose up -d --pull never --wait memory</code> unless you are migrating.</p>
+<p lang="zh">使用 SurrealDB 时，同一停写窗口内还要单独备份外部数据库。妥善保管配套密钥和服务配置。如不继续迁移，用 <code>docker compose up -d --pull never --wait memory</code> 恢复服务。</p>
 <h3 data-cn="先验证恢复结果">Test a restore</h3>
 <p data-cn="在隔离环境中将备份还原到空卷，保留原目录结构，让容器用户 10001 可读写。使用 SurrealDB 时还需恢复对应的数据库。启动匹配版本的服务，验证登录、密钥读取和已知记忆检索，确认后再切换流量。">Restore into an empty volume in an isolated environment. Keep the directory layout and grant the container user (UID 10001) read and write access. Restore the matching external database if needed. Start the same service version and verify login, key retrieval and a known memory before switching traffic.</p>
 </section>
@@ -77,8 +77,8 @@ ls -la "$backup"</code></pre>
 <p lang="zh"><code>dry-run</code> 仅统计源库记录。核对账号数和记忆分区数，再执行导入。</p>
 <h3 data-cn="2. 导入并读回核对">2. Import and verify</h3>
 <pre><code>docker compose run --rm --no-deps -T memory python migration.py --source /data/memory.db --apply</code></pre>
-<p lang="en">Wait for <code>"mode": "verified"</code>, then run <code>docker compose up -d --wait memory</code>. Test sign-in and retrieval before allowing writes. On failure, retry with a fresh empty target. Partitions commit separately.</p>
-<p lang="zh">看到 <code>"mode": "verified"</code> 后执行 <code>docker compose up -d --wait memory</code>。恢复写入前，验证登录与检索。各分区单独提交，失败后请用新的空目标库重试。</p>
+<p lang="en">Wait for <code>"mode": "verified"</code>, then run <code>docker compose up -d --pull never --wait memory</code>. Test sign-in and retrieval before allowing writes. On failure, retry with a fresh empty target. Partitions commit separately.</p>
+<p lang="zh">看到 <code>"mode": "verified"</code> 后执行 <code>docker compose up -d --pull never --wait memory</code>。恢复写入前，验证登录与检索。各分区单独提交，失败后请用新的空目标库重试。</p>
 <p lang="en"><strong>Rollback.</strong> Stop writers, preserve any changes made since cutover, unset <code>SURREALDB_URL</code> in the shell and configuration, and restore the SQLite backup with its key. Later writes do not sync back automatically.</p>
 <p lang="zh"><strong>回滚时</strong>先停写，另存切换后的新增数据，在终端与配置中取消 <code>SURREALDB_URL</code>，再还原 SQLite 备份及其密钥。切换后的写入不会自动同步回 SQLite。</p>
 </section>
@@ -91,8 +91,8 @@ ls -la "$backup"</code></pre>
 MEMORY_MODEL_KEY=your_gateway_key
 MEMORY_MODEL=your_chat_model
 MEMORY_EXTRACTION_RETRIES=1</code></pre>
-<p lang="en">Optional <code>MEMORY_EMBED_MODEL</code> sends queries and candidate text to the same provider for embeddings. Enable it only if the provider supports this and may receive that content. Apply settings with <code>docker compose up -d --wait memory</code>.</p>
-<p lang="zh">可选的 <code>MEMORY_EMBED_MODEL</code> 会把查询和候选文本发送给同一服务生成向量。确认服务支持向量接口且允许外发这些内容后再启用。运行 <code>docker compose up -d --wait memory</code> 应用配置。</p>
+<p lang="en">Optional <code>MEMORY_EMBED_MODEL</code> sends queries and candidate text to the same provider for embeddings. Enable it only if the provider supports this and may receive that content. Apply settings with <code>docker compose up -d --pull never --wait memory</code>.</p>
+<p lang="zh">可选的 <code>MEMORY_EMBED_MODEL</code> 会把查询和候选文本发送给同一服务生成向量。确认服务支持向量接口且允许外发这些内容后再启用。运行 <code>docker compose up -d --pull never --wait memory</code> 应用配置。</p>
 </section>
 
 <section id="troubleshooting">

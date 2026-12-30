@@ -5,7 +5,7 @@
 <meta name="description" content="Open Context Memory is a self-hosted memory service for AI agents. Connect via MCP or REST, share context across clients, and control access.">
 <title>Open Context Memory · Self-hosted memory for AI agents</title>
 <link rel="icon" href="logo.svg">
-<link rel="stylesheet" href="site.css?v=3">
+<link rel="stylesheet" href="site.css?v=4">
 <header>
 <a href="/" class="brand"><img src="logo.svg" width="33" alt="">Open Context Memory</a>
 <nav>
@@ -40,8 +40,9 @@
 </section>
 <section id="start" class="home-start">
 <div><small>01 &nbsp; / &nbsp; QUICKSTART</small><h2 data-cn="选择连接方式">Connect your tools</h2>
-<p data-cn="先用 Docker 启动服务。要试用演示数据，请用 API Key 通过 REST 或 MCP 访问 demo 用户的 quickstart 分区。">Start with Docker. Use the generated API key to try REST or MCP in the demo user’s quickstart context.</p>
-<p data-cn="要在 Codex 里使用自己的记忆，请用 OAuth 在浏览器中授权，或在 SSH 终端使用设备码。两者都访问网页账号的 default 分区。">For your own memories in Codex, use browser OAuth or a device code over SSH. Both use your web account’s default context.</p>
+<p data-cn="用 Docker 和 curl 直接启动。优先从 GHCR 拉取，无法访问时自动从 GitHub Releases 下载。数据保存在本地卷中。">Use Docker and curl to start a prebuilt image from GHCR or, if unavailable, GitHub Releases. Your data stays in a local volume.</p>
+<p lang="en">Open <a class="link" href="http://127.0.0.1:18120/">your local service</a> to register, then connect Codex with OAuth. For the API key examples, <a class="link" href="guide.html#demo">create demo credentials</a> first.</p>
+<p lang="zh">打开<a class="link" href="http://127.0.0.1:18120/">本地服务</a>注册账号，即可用 OAuth 接入 Codex。要试用 API Key 示例，请先<a class="link" href="guide.html#demo">生成演示凭据</a>。</p>
 <a class="link" href="guide.html#connect" data-cn="查看连接指南 →">Connection guide →</a>
 <a class="link" href="architecture.html#storage" data-cn="了解存储设计 →">Storage design →</a></div>
 <div class="box"><div class="tabs">
@@ -52,10 +53,14 @@
 <button data-cn="设备码">Device code</button>
 <button id="copy" data-cn="复制">Copy</button>
 </div>
-<pre><code>git clone https://github.com/open-context-memory/open-context-memory.git
-cd open-context-memory
-./quickstart.sh
-. ./.quickstart.env</code><code hidden>curl -fsS "$SURREAL_MEMORY_URL/api/v1/$SURREAL_MEMORY_CONTEXT_ID/query" \
+<pre><code>image=ghcr.io/open-context-memory/open-context-memory:latest
+release=https://github.com/open-context-memory/open-context-memory/releases/download/container-main
+docker pull "$image" 2&gt;/dev/null || \
+  curl -fsSL "$release/ocm-linux-$(docker version --format '{{.Server.Arch}}').tar.gz" | docker load &amp;&amp;
+docker run -d --name open-context-memory --restart unless-stopped \
+  -p 127.0.0.1:18120:8080 -v open-context-data:/data \
+  "$image"</code><code hidden>. ./.quickstart.env
+curl -fsS "$SURREAL_MEMORY_URL/api/v1/$SURREAL_MEMORY_CONTEXT_ID/query" \
   -H "Authorization: Bearer $SURREAL_MEMORY_API_KEY" \
   --json '{"query":"Kingfisher"}'</code><code hidden>{
   "mcpServers": {
@@ -69,7 +74,7 @@ cd open-context-memory
 codex mcp list</code><code hidden>OCM_URL=https://memory.example.org
 codex mcp add memory-device --url "$OCM_URL/mcp" \
   --bearer-token-env-var OCM_MCP_TOKEN
-uv run python device_login.py --url "$OCM_URL" --run codex</code></pre><aside aria-live="polite"></aside></div>
+uv run --with httpx python device_login.py --url "$OCM_URL" --run codex</code></pre><aside aria-live="polite"></aside></div>
 </section>
 <section id="tools"><small>02 &nbsp; / &nbsp; MCP</small>
 <h2 data-cn="七个记忆工具">Seven memory tools</h2>
@@ -97,5 +102,5 @@ uv run python device_login.py --url "$OCM_URL" --run codex</code></pre><aside ar
 </main>
 <footer>Open Context Memory <a href="https://github.com/open-context-memory/open-context-memory/issues" data-cn="反馈问题 ↗">Report an issue ↗</a></footer>
 <script src="common.js?v=3"></script>
-<script src="site.js?v=3"></script>
+<script src="site.js?v=4"></script>
 </html>

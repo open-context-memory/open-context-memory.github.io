@@ -1,14 +1,14 @@
 const notes=[
- ['Requires Git and Docker Compose v2. Look for “Recall OK” and open http://127.0.0.1:18120/ to register a web account.',
-  '需要 Git 和 Docker Compose v2。看到「Recall OK」即验证成功。需要网页账号时，打开 http://127.0.0.1:18120/ 注册。'],
- ['Run in the same shell after Docker setup. Look for “Kingfisher” in the results.',
-  '在执行 Docker 步骤的同一终端运行。结果中应包含 Kingfisher。'],
- ['For clients that expand environment variables. Start the client from the same shell and ask it to recall “Kingfisher”.',
-  '适用于支持环境变量替换的客户端。从同一终端启动客户端，用 recall 查找 Kingfisher。'],
+ ['Linux AMD64 and ARM64 · Open http://127.0.0.1:18120/ after startup. To restart a stopped container, run docker start open-context-memory.',
+  '支持 Linux AMD64 和 ARM64。启动后访问 http://127.0.0.1:18120/ 。容器停止后用 docker start open-context-memory 再次启动。'],
+ ['Run in the folder with your demo credentials. Look for “Kingfisher” in the results.',
+  '在保存演示凭据的目录运行，结果应包含 Kingfisher。'],
+ ['Load demo credentials with . ./.quickstart.env and start a client that supports environment variables from that shell. Ask it to recall “Kingfisher”.',
+  '执行 . ./.quickstart.env 加载演示凭据。在同一终端启动支持环境变量替换的客户端，用 recall 搜索 Kingfisher。'],
  ['Sign in with your web account and approve access. If Codex does not sign you in during setup, run codex mcp login memory.',
   '在浏览器里登录网页账号并确认授权。如果添加时 Codex 未自动登录，请运行 codex mcp login memory。'],
- ['For OAuth device login, set OCM_URL to an HTTPS address both devices can reach. Run in the project directory with uv and Codex installed. Open the displayed link and approve the code to launch Codex.',
-  '使用 OAuth 设备码时，将 OCM_URL 换成两台设备都能访问的 HTTPS 地址。安装 uv 和 Codex 后，在项目目录执行命令。打开终端显示的网址，输入设备码并授权即可启动 Codex。']
+ ['For OAuth device login, set OCM_URL to an HTTPS address both devices can reach. Install uv and Codex. Get the helper with docker cp open-context-memory:/app/device_login.py . Open the displayed link and approve the code to launch Codex.',
+  '使用 OAuth 设备码时，将 OCM_URL 换成两台设备都能访问的 HTTPS 地址。安装 uv 和 Codex。先用 docker cp open-context-memory:/app/device_login.py . 取得助手。打开终端显示的网址，输入设备码并授权即可启动 Codex。']
 ]
 function show(i){
  $('#copy').textContent=cn?'复制':'Copy'

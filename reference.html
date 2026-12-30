@@ -40,8 +40,8 @@
 
 <section id="requests">
 <h2 data-cn="发送请求">Make a request</h2>
-<p lang="en">REST paths below start at <code>/api/v1/{context_id}</code>. Use <code>GET /me</code> to check your identity. Run these examples in the same shell after the <a href="guide.html#start">Docker quickstart</a>.</p>
-<p lang="zh">下文的 REST 路径均相对于 <code>/api/v1/{context_id}</code>。完成 <a href="guide.html#start">Docker 快速部署</a>后，在同一个终端运行示例。先用 <code>GET /me</code> 核对身份。</p>
+<p lang="en">REST paths below start at <code>/api/v1/{context_id}</code>. Use <code>GET /me</code> to check your identity. Run these examples in the same shell after the <a href="guide.html#demo">demo credentials setup</a>.</p>
+<p lang="zh">下文的 REST 路径均相对于 <code>/api/v1/{context_id}</code>。完成 <a href="guide.html#demo">生成演示凭据</a>后，在同一个终端运行示例。先用 <code>GET /me</code> 核对身份。</p>
 <pre><code>. ./.quickstart.env
 api="$SURREAL_MEMORY_URL/api/v1/$SURREAL_MEMORY_CONTEXT_ID"
 curl -fsS "$api/me" -H "Authorization: Bearer $SURREAL_MEMORY_API_KEY"</code></pre>
@@ -82,8 +82,8 @@ curl -fsS "$api/me" -H "Authorization: Bearer $SURREAL_MEMORY_API_KEY"</code></p
 <section id="documents">
 <h2 data-cn="上传并检查文档">Upload and check a document</h2>
 <p data-cn="支持 UTF-8 文本、HTML、带文本层的 PDF、DOCX、PPTX 和 ODT。每个文件最大 8 MiB。扫描件请先自行识别文字。">Upload UTF-8 text, HTML, PDFs with a text layer, DOCX, PPTX or ODT up to 8 MiB per file. Run OCR on scans before uploading.</p>
-<pre><code>curl -fsS "$api/documents" -H "Authorization: Bearer $SURREAL_MEMORY_API_KEY" \
-  -F file=@README.md</code></pre>
+<pre><code>echo "Docker and SQLite" | curl -fsS "$api/documents" -H "Authorization: Bearer $SURREAL_MEMORY_API_KEY" \
+  -F 'file=@-;filename=decision.txt'</code></pre>
 <p lang="en">Copy the full <code>id</code> from the response, including <code>doc:</code>. Replace the placeholder below and repeat the status check while the file is <code>queued</code>.</p>
 <p lang="zh">复制响应中的完整 <code>id</code>，包括 <code>doc:</code> 前缀。替换下方示例值，状态为 <code>queued</code> 时稍后再查。</p>
 <pre><code>doc_id='doc:…'
