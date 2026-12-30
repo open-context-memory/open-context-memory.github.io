@@ -53,10 +53,15 @@
   -p 127.0.0.1:18120:8080 \
   -v open-context-data:/data \
   ghcr.io/open-context-memory/open-context-memory:latest</code></pre>
-<p lang="en">Open <a href="http://127.0.0.1:18120/">http://127.0.0.1:18120/</a> and register. For personal memories, go straight to <a href="#oauth">Codex OAuth</a>. The service listens on localhost and keeps data in the <code>open-context-data</code> volume.</p>
-<p lang="zh">打开 <a href="http://127.0.0.1:18120/">http://127.0.0.1:18120/</a> 注册账号。使用个人记忆时可直接<a href="#oauth">授权 Codex</a>。服务只监听本机，数据保存在 <code>open-context-data</code> 卷中。</p>
+<p lang="en">Open <a href="http://127.0.0.1:18120/">http://127.0.0.1:18120/</a> and register. For personal memories, go straight to <a href="#oauth">Codex OAuth</a>. The service listens on localhost. Docker mounts the <code>open-context-data</code> volume at <code>/data</code>.</p>
+<p lang="zh">打开 <a href="http://127.0.0.1:18120/">http://127.0.0.1:18120/</a> 注册账号。使用个人记忆时可直接<a href="#oauth">授权 Codex</a>。服务只监听本机。Docker 会把命名卷 <code>open-context-data</code> 挂载到 <code>/data</code>。</p>
 <p lang="en">Run <code>docker stop open-context-memory</code> to stop the service and <code>docker start open-context-memory</code> to restart it. For custom settings, choose <a href="#compose">Compose</a> instead.</p>
 <p lang="zh">用 <code>docker stop open-context-memory</code> 停止服务，再次启动用 <code>docker start open-context-memory</code>。需要自定义配置时可改用 <a href="#compose">Compose</a>。</p>
+<details>
+<summary data-cn="重建容器后，记忆还在吗？">Will my memories survive a container rebuild?</summary>
+<p lang="en">Yes, if you keep the same volume. Keep <code>-v open-context-data:/data</code> in the command. The default SQLite database and the key for web account credentials live together in <code>/data</code>. <a href="operations.html#backup">Back up the entire directory</a> before upgrading.</p>
+<p lang="zh">保留原卷，重建时继续使用 <code>-v open-context-data:/data</code>，就能找回原账号和记忆。默认的 SQLite 数据库和网页账号的密钥文件都在 <code>/data</code> 中，升级前请<a href="operations.html#backup">备份整个目录</a>。</p>
+</details>
 </section>
 
 <section id="demo">
@@ -75,6 +80,8 @@
 docker compose up -d --wait</code></pre>
 <p lang="en">For the optional demo, replace <code>docker exec open-context-memory</code> with <code>docker compose exec -T memory</code>. To upgrade, <a href="operations.html#backup">back up your data</a>, then run <code>docker compose pull &amp;&amp; docker compose up -d --wait</code>.</p>
 <p lang="zh">生成演示凭据时，把 <code>docker exec open-context-memory</code> 换成 <code>docker compose exec -T memory</code>。升级前先<a href="operations.html#backup">备份数据</a>，再运行 <code>docker compose pull &amp;&amp; docker compose up -d --wait</code> 更新。</p>
+<p lang="en">Compose normally names the volume <code>&lt;project&gt;_data</code>. Keep the same project name when recreating the service. Use <code>docker compose down</code> to keep the volume. Adding <code>-v</code> deletes it.</p>
+<p lang="zh">Compose 的卷名通常为 <code>项目名_data</code>。重建时沿用原项目名，避免连到空卷。停服可用 <code>docker compose down</code>，加上 <code>-v</code> 会删除数据卷。</p>
 <details><summary data-cn="开发者选项：从源码构建">Developer option · build from source</summary>
 <p data-cn="源码仓库的 Compose 覆盖文件启用本地构建。脚本会自动创建演示凭据并验证检索。">The Compose override in a source checkout enables local builds. The script also sets up demo credentials and verifies recall.</p>
 <pre><code>git clone https://github.com/open-context-memory/open-context-memory.git

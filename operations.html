@@ -35,8 +35,8 @@
 <article>
 <small>OPEN CONTEXT MEMORY &nbsp; / &nbsp; OPERATIONS</small>
 <h1 data-cn="自托管运维">Self-hosting operations</h1>
-<p lang="en">These commands assume the <a href="guide.html#compose">Docker Compose quickstart</a>. Run them in the project directory, using the same Compose project and data volume as the running service.</p>
-<p lang="zh">以下命令适用于通过 <a href="guide.html#compose">Docker Compose 快速部署</a>的服务。请在项目目录中执行，沿用原来的 Compose 项目和数据卷。</p>
+<p lang="en">Using <code>docker run</code>? Go to <a href="#backup">volume backups</a>. Other commands assume the <a href="guide.html#compose">Docker Compose quickstart</a>. Run them in the project directory, using the same Compose project and data volume as the running service.</p>
+<p lang="zh">用 <code>docker run</code> 启动的用户可直接查看<a href="#backup">数据卷备份</a>。其余命令适用于通过 <a href="guide.html#compose">Docker Compose 快速部署</a>的服务。请在项目目录中执行，沿用原来的 Compose 项目和数据卷。</p>
 
 <section id="storage">
 <h2 data-cn="选择存储">Choose storage</h2>
@@ -57,6 +57,14 @@ SURREALDB_PASS=your_database_password</code></pre>
 <h2 data-cn="备份与恢复">Back up and restore</h2>
 <p lang="en">Stop all writers. Copy the entire data directory to a private location outside the repository. This includes the SQLite files and, for web accounts, the original <code>memory.db.fernet</code> key needed to decrypt stored API keys.</p>
 <p lang="zh">停止所有写入，将完整数据目录复制到仓库外的私有目录。除了 SQLite 文件，还要保留网页账号的 <code>memory.db.fernet</code> 原密钥，读取已保存的 API Key 时需要它。</p>
+<h3>Docker run</h3>
+<pre><code>docker stop open-context-memory &amp;&amp;
+backup=$(mktemp -d "$HOME/ocm-backup.XXXXXXXX") &amp;&amp;
+docker cp open-context-memory:/data/. "$backup/" &amp;&amp;
+ls -la "$backup"</code></pre>
+<p lang="en">After verifying the backup, restart with <code>docker start open-context-memory</code>.</p>
+<p lang="zh">核对备份后，运行 <code>docker start open-context-memory</code> 恢复服务。</p>
+<h3>Docker Compose</h3>
 <pre><code>docker compose stop memory &amp;&amp;
 backup=$(mktemp -d "$HOME/ocm-backup.XXXXXXXX") &amp;&amp;
 docker compose cp memory:/data/. "$backup/" &amp;&amp;
