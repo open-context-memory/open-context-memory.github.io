@@ -75,9 +75,9 @@ codex mcp add memory-device --url "$OCM_URL/mcp" \
 uv run --with httpx python device_login.py --url "$OCM_URL" --run codex</code></pre><aside aria-live="polite"></aside></div>
 </section>
 <section id="tools"><small>02 &nbsp; / &nbsp; MCP</small>
-<h2 data-cn="七个记忆工具">Seven memory tools</h2>
+<h2 data-cn="八个记忆工具">Eight memory tools</h2>
 <div class="grid">
-<article><strong>remember · upload</strong><p data-cn="记录事实或导入文件，保留信息来源。">Save a fact or upload a document with its source.</p></article>
+<article><strong>schemas · remember · upload</strong><p data-cn="查看模板，记录事实或导入文件。">Discover schemas, save a fact or upload a document.</p></article>
 <article><strong>recall · context · inspect</strong><p data-cn="查找相关记忆，生成提示词上下文，追溯原始记录。">Retrieve relevant memories, build a prompt and inspect the underlying records.</p></article>
 <article><strong>reflect · forget</strong><p data-cn="整理已有信息，按需遗忘不再适用的记忆。">Summarize patterns and retire memories you no longer need.</p></article>
 </div>
@@ -89,6 +89,7 @@ uv run --with httpx python device_login.py --url "$OCM_URL" --run codex</code></
 <p data-cn="按 / 搜索站内文档，查找命令、配置项或错误码。">Press / to search the docs for commands, settings or error codes.</p>
 </div>
 <div class="chapters">
+<a href="reference.html#schemas" data-cn="用模板管理偏好、事实和决策">Organize preferences, facts and decisions</a>
 <a href="guide.html#oauth" data-cn="在 Codex 中通过 OAuth 登录">Connect Codex with OAuth</a>
 <a href="reference.html#documents" data-cn="上传文档并检查解析进度">Upload a file and check its status</a>
 <a href="architecture.html#flow" data-cn="跟踪记忆写入与检索流程">Trace a write or a query</a>

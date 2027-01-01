@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Explore seven MCP tools and their REST equivalents. Work with documents, filter by scope and troubleshoot requests.">
+<meta name="description" content="Explore eight MCP tools and their REST equivalents. Work with documents, filter by scope and troubleshoot requests.">
 <title data-cn="接口参考 · Open Context Memory">REST and MCP reference · Open Context Memory</title>
 <link rel="icon" href="logo.svg">
 <link rel="stylesheet" href="site.css?v=3">
@@ -27,7 +27,8 @@
 <main class="docs">
 <nav class="toc">
   <a href="#requests" data-cn="发送请求">Make a request</a>
-  <a href="#tools" data-cn="七个 MCP 工具">Seven MCP tools</a>
+  <a href="#schemas" data-cn="记忆模板">Memory schemas</a>
+  <a href="#tools" data-cn="八个 MCP 工具">Eight MCP tools</a>
   <a href="#documents" data-cn="文档处理">Documents</a>
   <a href="#scopes" data-cn="检索范围">Scopes and lenses</a>
   <a href="#errors" data-cn="排查错误">Troubleshooting</a>
@@ -50,9 +51,49 @@ curl -fsS "$api/me" -H "Authorization: Bearer $SURREAL_MEMORY_API_KEY"</code></p
 <pre><code>{"name":"recall","arguments":{"query":"Kingfisher","k":3}}</code></pre>
 </section>
 
+<section id="schemas">
+<h2 data-cn="记忆模板">Memory schemas</h2>
+<p data-cn="v0.3.0 可以把一次输入拆成多条记忆。例如「用中文回答，代码优先用 Python」会按沟通和编程两个维度保存偏好。之后修改编程语言，回复语言仍然保留。">In v0.3.0 one message can produce several memories. Communication and coding preferences have separate keys, so changing your programming language leaves your reply language intact.</p>
+<h3 data-cn="发现与写入">Discover and write</h3>
+<p lang="en">Call <code>schemas</code> with <code>{}</code> or use <code>GET /schemas</code> to list definitions. The eight built-ins cover profiles, preferences, facts, relationships, episodes, decisions, instructions and working memory. Send this example to <code>remember</code> or <code>POST /facts</code>.</p>
+<p lang="zh">调用 <code>schemas</code> 并传入 <code>{}</code>，或用 <code>GET /schemas</code> 查看定义。内置模板包括个人档案、偏好、事实、关系、事件、决策、指令和工作记忆。以下参数可用于 <code>remember</code> 或 <code>POST /facts</code>。</p>
+<pre><code>{
+  "schema": "preference",
+  "subject": "person/self",
+  "data": {"domain": "communication", "key": "language", "value": "zh-CN"}
+}</code></pre>
+<p lang="en">Free text still works. Choose <code>infer: preview</code> to see candidates without saving. For deterministic writes, send structured data. Working memory expires after seven days. Only the signed-in web user can approve instructions. Document candidates and conflicts await review.</p>
+<p lang="zh">仍可直接提交文本。使用 <code>infer: preview</code> 预览候选，指定结构化字段可跳过模型抽取。工作记忆默认七天过期。指令必须由网页登录用户确认，文档候选和冲突也需审核。</p>
+<h3 data-cn="筛选与任务上下文">Filter and build context</h3>
+<p lang="en">Use this filter with <code>recall</code> or <code>POST /query</code>. Add a query for ranked results. The <code>subject</code> field identifies the topic within the authenticated user and context.</p>
+<p lang="zh">将以下过滤条件传入 <code>recall</code> 或 <code>POST /query</code>。加上 query 可以按相关性检索。<code>subject</code> 描述当前用户及分区中的对象，不改变访问权限。</p>
+<pre><code>{"schema":"preference","where":{"domain":"communication"}}</code></pre>
+<p lang="en">For a coding task, call <code>context</code> or <code>POST /context</code>. Results include evidence IDs. The offline budget uses UTF-8 byte counts as a conservative estimate and omits whole records that do not fit.</p>
+<p lang="zh">编程任务可以调用 <code>context</code> 或 <code>POST /context</code>，返回的上下文附带证据 ID。离线预算按 UTF-8 字节数保守估算，超出预算时整条省略。</p>
+<pre><code>{"query":"database","purpose":"coding","subject":"project/ocm","token_budget":1800}</code></pre>
+<h3 data-cn="管理与分享模板">Manage and share templates</h3>
+<p lang="en">The web editor supports review, history and JSON import and export. Share a definition without sharing any records. An administrator can also install a definition with <code>POST /schemas</code> or <code>schemas</code>. Reusing a version with different fields is rejected.</p>
+<p lang="zh">网页支持确认、查看历史和导入导出 JSON。分享模板定义不会带上记忆内容。管理员也可以通过 <code>POST /schemas</code> 或 <code>schemas</code> 安装模板。改动定义时需提升版本号。</p>
+<pre><code>{
+  "definition": {
+    "name": "ticket", "version": 1,
+    "fields": {
+      "number": {"type": "string", "required": true},
+      "phase": {"type": "string", "required": true, "enum": ["open", "closed"]}
+    },
+    "identity": ["number"], "merge": "upsert"
+  }
+}</code></pre>
+<p lang="en">Use <code>GET /records?schema=ticket</code> to browse tickets. For history, pass the complete record ID as <code>ref</code> to <code>inspect</code>. Forgetting a record retires dependent results but keeps the source conversation or file.</p>
+<p lang="zh">用 <code>GET /records?schema=ticket</code> 浏览工单。将完整记录 ID 作为 <code>ref</code> 传给 <code>inspect</code> 可查看历史。遗忘一条记录会移除关联的派生结果，保留原始对话或文件。</p>
+</section>
+
 <section id="tools">
-<h2 data-cn="七个 MCP 工具与对应的 REST 路径">Seven MCP tools and their REST paths</h2>
+<h2 data-cn="八个 MCP 工具与对应的 REST 路径">Eight MCP tools and their REST paths</h2>
 <p data-cn="以下 JSON 对应 MCP 的 arguments 字段。遗忘预览使用 REST。写入和上传需要 memory:write，读取使用 memory:read。">Use each JSON example as the MCP arguments field. The forget preview uses REST. Writes and uploads require memory:write. Reads use memory:read.</p>
+<h3 id="schema-discovery">schemas · <code>GET /schemas</code></h3>
+<p data-cn="列出模板，或按名称和版本读取定义。">List templates or retrieve one by name and version.</p>
+<pre><code>{"name":"preference","version":1}</code></pre>
 <h3 id="remember">remember · <code>POST /facts</code></h3>
 <p data-cn="none 仅保存原文，full 会尝试抽取事实，preview 可以预览抽取结果而不保存。">Use none to save the original text, full to also extract facts, or preview to inspect extraction without saving.</p>
 <pre><code>{"text":"We chose SQLite for offline search.","infer":"none"}</code></pre>
